@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { EmptyState } from '@renderer/components/common/EmptyState';
 import { PageHeader } from '@renderer/components/layout/PageHeader';
 import { Button } from '@renderer/components/ui/button';
+import { FieldError } from '@renderer/components/ui/field-error';
 import { Input } from '@renderer/components/ui/input';
 import {
   Select,
@@ -62,11 +63,13 @@ export function SettingsPage(): JSX.Element {
   const [launcherExe, setLauncherExe] = useState('');
   const [launcherArgs, setLauncherArgs] = useState('{path}');
   const [showFirstLauncherForm, setShowFirstLauncherForm] = useState(false);
+  const [launcherErrors, setLauncherErrors] = useState<{ name?: string; exePath?: string }>({});
 
   // Category form
   const [catGroup, setCatGroup] = useState<CategoryGroup>('type');
   const [catName, setCatName] = useState('');
   const [catColor, setCatColor] = useState('#C2410C');
+  const [catError, setCatError] = useState<string | undefined>(undefined);
 
   // General form — synced whenever settings load from SQLite
   const [wipLimit, setWipLimit] = useState(String(settings.wipLimit));
@@ -109,6 +112,14 @@ export function SettingsPage(): JSX.Element {
 
   const handleAddLauncher = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
+    const errs: { name?: string; exePath?: string } = {};
+    if (!launcherName.trim()) errs.name = 'Vui lòng nhập tên hiển thị của ứng dụng';
+    if (!launcherExe.trim()) errs.exePath = 'Vui lòng chọn đường dẫn file chương trình';
+    if (errs.name || errs.exePath) {
+      setLauncherErrors(errs);
+      return;
+    }
+    setLauncherErrors({});
     const res = await window.projectHub.launchers.upsert({
       name: launcherName,
       exePath: launcherExe,
@@ -136,6 +147,11 @@ export function SettingsPage(): JSX.Element {
 
   const handleAddCategory = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
+    if (!catName.trim()) {
+      setCatError('Vui lòng nhập tên danh mục trước khi thêm');
+      return;
+    }
+    setCatError(undefined);
     const res = await window.projectHub.categories.create({
       group: catGroup,
       name: catName,
@@ -272,6 +288,7 @@ export function SettingsPage(): JSX.Element {
                     className="mx-auto max-w-xl"
                   >
                     <form
+                      noValidate
                       onSubmit={(e) => void handleAddLauncher(e)}
                       className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm"
                     >
@@ -289,7 +306,10 @@ export function SettingsPage(): JSX.Element {
                           variant="ghost"
                           size="sm"
                           className="h-7 text-xs"
-                          onClick={() => setShowFirstLauncherForm(false)}
+                          onClick={() => {
+                            setLauncherErrors({});
+                            setShowFirstLauncherForm(false);
+                          }}
                         >
                           Hủy
                         </Button>
@@ -297,30 +317,40 @@ export function SettingsPage(): JSX.Element {
 
                       <div className="space-y-1.5">
                         <label htmlFor="ln-name" className="text-xs font-medium text-foreground">
-                          Tên hiển thị
+                          Tên hiển thị <span className="text-destructive">*</span>
                         </label>
                         <Input
                           id="ln-name"
-                          required
                           autoFocus
                           placeholder="VD: VS Code, Antigravity, IntelliJ IDEA..."
                           value={launcherName}
-                          onChange={(e) => setLauncherName(e.target.value)}
+                          onChange={(e) => {
+                            setLauncherName(e.target.value);
+                            if (launcherErrors.name) {
+                              setLauncherErrors((p) => ({ ...p, name: undefined }));
+                            }
+                          }}
+                          className={launcherErrors.name ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/30' : undefined}
                         />
+                        <FieldError message={launcherErrors.name} />
                       </div>
 
                       <div className="space-y-1.5">
                         <label htmlFor="ln-exe" className="text-xs font-medium text-foreground">
-                          Đường dẫn file chương trình
+                          Đường dẫn file chương trình <span className="text-destructive">*</span>
                         </label>
                         <div className="flex gap-2">
                           <Input
                             id="ln-exe"
-                            required
                             placeholder="Chọn file .exe trên máy..."
                             value={launcherExe}
-                            onChange={(e) => setLauncherExe(e.target.value)}
-                            className="text-xs"
+                            onChange={(e) => {
+                              setLauncherExe(e.target.value);
+                              if (launcherErrors.exePath) {
+                                setLauncherErrors((p) => ({ ...p, exePath: undefined }));
+                              }
+                            }}
+                            className={launcherErrors.exePath ? 'border-destructive text-xs focus-visible:border-destructive focus-visible:ring-destructive/30' : 'text-xs'}
                           />
                           <Button
                             type="button"
@@ -333,6 +363,7 @@ export function SettingsPage(): JSX.Element {
                             <span>Chọn</span>
                           </Button>
                         </div>
+                        <FieldError message={launcherErrors.exePath} />
                       </div>
 
                       <div className="space-y-1.5">
@@ -452,34 +483,45 @@ export function SettingsPage(): JSX.Element {
                         Thêm ứng dụng mở dự án mới
                       </h2>
                       <form
+                        noValidate
                         onSubmit={(e) => void handleAddLauncher(e)}
                         className="space-y-4 rounded-xl border border-border bg-card p-5"
                       >
                         <div className="space-y-1.5">
                           <label htmlFor="ln-name" className="text-xs font-medium text-foreground">
-                            Tên hiển thị
+                            Tên hiển thị <span className="text-destructive">*</span>
                           </label>
                           <Input
                             id="ln-name"
-                            required
                             placeholder="VD: IntelliJ IDEA, Cursor, WebStorm..."
                             value={launcherName}
-                            onChange={(e) => setLauncherName(e.target.value)}
+                            onChange={(e) => {
+                              setLauncherName(e.target.value);
+                              if (launcherErrors.name) {
+                                setLauncherErrors((p) => ({ ...p, name: undefined }));
+                              }
+                            }}
+                            className={launcherErrors.name ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/30' : undefined}
                           />
+                          <FieldError message={launcherErrors.name} />
                         </div>
 
                         <div className="space-y-1.5">
                           <label htmlFor="ln-exe" className="text-xs font-medium text-foreground">
-                            Đường dẫn file chương trình
+                            Đường dẫn file chương trình <span className="text-destructive">*</span>
                           </label>
                           <div className="flex gap-2">
                             <Input
                               id="ln-exe"
-                              required
                               placeholder="Chọn file .exe trên máy..."
                               value={launcherExe}
-                              onChange={(e) => setLauncherExe(e.target.value)}
-                              className="text-xs"
+                              onChange={(e) => {
+                                setLauncherExe(e.target.value);
+                                if (launcherErrors.exePath) {
+                                  setLauncherErrors((p) => ({ ...p, exePath: undefined }));
+                                }
+                              }}
+                              className={launcherErrors.exePath ? 'border-destructive text-xs focus-visible:border-destructive focus-visible:ring-destructive/30' : 'text-xs'}
                             />
                             <Button
                               type="button"
@@ -492,6 +534,7 @@ export function SettingsPage(): JSX.Element {
                               <span>Chọn</span>
                             </Button>
                           </div>
+                          <FieldError message={launcherErrors.exePath} />
                         </div>
 
                         <div className="space-y-1.5">
@@ -534,52 +577,62 @@ export function SettingsPage(): JSX.Element {
               className="space-y-5"
             >
               <form
+                noValidate
                 onSubmit={(e) => void handleAddCategory(e)}
-                className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4"
+                className="space-y-2 rounded-xl border border-border bg-card p-4"
               >
-                <div className="w-[152px]">
-                  <Select value={catGroup} onValueChange={(v) => setCatGroup(v as CategoryGroup)}>
-                    <SelectTrigger aria-label="Chọn nhóm danh mục">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.keys(GROUP_LABELS) as CategoryGroup[]).map((g) => (
-                        <SelectItem key={g} value={g}>
-                          {GROUP_LABELS[g]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="w-[152px]">
+                    <Select value={catGroup} onValueChange={(v) => setCatGroup(v as CategoryGroup)}>
+                      <SelectTrigger aria-label="Chọn nhóm danh mục">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(GROUP_LABELS) as CategoryGroup[]).map((g) => (
+                          <SelectItem key={g} value={g}>
+                            {GROUP_LABELS[g]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <Input
+                    placeholder="Nhập tên danh mục mới..."
+                    value={catName}
+                    onChange={(e) => {
+                      setCatName(e.target.value);
+                      if (catError) setCatError(undefined);
+                    }}
+                    className={cn(
+                      'min-w-[200px] flex-1',
+                      catError &&
+                        'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/30'
+                    )}
+                  />
+
+                  <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Chọn màu">
+                    {COLOR_SWATCHES.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        aria-label={`Chọn màu ${hex}`}
+                        onClick={() => setCatColor(hex)}
+                        className={cn(
+                          'h-6 w-6 rounded-full border-2 transition-transform hover:scale-110',
+                          catColor === hex ? 'scale-110 border-foreground' : 'border-transparent'
+                        )}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+
+                  <Button type="submit" size="sm" className="h-8 text-xs">
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Thêm</span>
+                  </Button>
                 </div>
-
-                <Input
-                  required
-                  placeholder="Nhập tên danh mục mới..."
-                  value={catName}
-                  onChange={(e) => setCatName(e.target.value)}
-                  className="min-w-[200px] flex-1"
-                />
-
-                <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Chọn màu">
-                  {COLOR_SWATCHES.map((hex) => (
-                    <button
-                      key={hex}
-                      type="button"
-                      aria-label={`Chọn màu ${hex}`}
-                      onClick={() => setCatColor(hex)}
-                      className={cn(
-                        'h-6 w-6 rounded-full border-2 transition-transform hover:scale-110',
-                        catColor === hex ? 'scale-110 border-foreground' : 'border-transparent'
-                      )}
-                      style={{ backgroundColor: hex }}
-                    />
-                  ))}
-                </div>
-
-                <Button type="submit" size="sm" className="h-8 text-xs">
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Thêm</span>
-                </Button>
+                <FieldError message={catError} />
               </form>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
@@ -638,6 +691,7 @@ export function SettingsPage(): JSX.Element {
           {activeTab === 'general' ? (
             <motion.form
               key="general"
+              noValidate
               initial={{ opacity: 0, x: 18 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -14 }}

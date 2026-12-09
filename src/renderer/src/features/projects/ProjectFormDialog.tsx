@@ -3,6 +3,7 @@ import { FolderOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@renderer/components/ui/button';
 import { DatePicker } from '@renderer/components/ui/date-picker';
+import { FieldError } from '@renderer/components/ui/field-error';
 import {
   Dialog,
   DialogContent,
@@ -60,9 +61,11 @@ export function ProjectFormDialog({
   const [techInput, setTechInput] = useState('');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; repoUrl?: string }>({});
 
   useEffect(() => {
     if (!open) return;
+    setFieldErrors({});
     if (editingProject) {
       setName(editingProject.name);
       setNextStep(editingProject.nextStep ?? '');
@@ -120,9 +123,19 @@ export function ProjectFormDialog({
 
     const parsed = createProjectSchema.safeParse(candidate);
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? 'Dữ liệu không hợp lệ');
+      const nextErrors: { name?: string; repoUrl?: string } = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0];
+        if (key === 'name') nextErrors.name = issue.message;
+        if (key === 'repoUrl') nextErrors.repoUrl = issue.message;
+      }
+      setFieldErrors(nextErrors);
+      if (!nextErrors.name && !nextErrors.repoUrl) {
+        toast.error(parsed.error.issues[0]?.message ?? 'Dữ liệu chưa hợp lệ');
+      }
       return;
     }
+    setFieldErrors({});
 
     setSubmitting(true);
     try {
@@ -177,7 +190,7 @@ export function ProjectFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-3">
             <div className="space-y-1">
               <label htmlFor="prj-name" className="text-xs font-medium text-foreground">
@@ -185,12 +198,17 @@ export function ProjectFormDialog({
               </label>
               <Input
                 id="prj-name"
-                required
                 autoFocus
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
+                }}
+                aria-invalid={Boolean(fieldErrors.name)}
+                className={fieldErrors.name ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/30' : undefined}
                 placeholder="Ví dụ: ProjectHub Desktop"
               />
+              <FieldError message={fieldErrors.name} />
             </div>
 
             <div className="space-y-1">
@@ -368,10 +386,15 @@ export function ProjectFormDialog({
               <Input
                 id="prj-repo"
                 value={repoUrl}
-                onChange={(e) => setRepoUrl(e.target.value)}
+                onChange={(e) => {
+                  setRepoUrl(e.target.value);
+                  if (fieldErrors.repoUrl) setFieldErrors((p) => ({ ...p, repoUrl: undefined }));
+                }}
+                aria-invalid={Boolean(fieldErrors.repoUrl)}
                 placeholder="https://github.com/..."
-                className="font-mono text-xs"
+                className={fieldErrors.repoUrl ? 'border-destructive text-xs focus-visible:border-destructive focus-visible:ring-destructive/30' : 'text-xs'}
               />
+              <FieldError message={fieldErrors.repoUrl} />
             </div>
 
             <div className="space-y-1">
