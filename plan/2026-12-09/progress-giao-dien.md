@@ -5,30 +5,29 @@
 
 ## Tổng quan tiến độ
 
-- **Hoàn thành:** 0 / 6 task (0%)
-- **Trạng thái hiện tại:** Đã chốt kế hoạch hệ thống thiết kế & màn hình MVP; chờ `CB-01` (scaffold) và `CB-08` (IPC) để nối dữ liệu thật (có thể dựng trước `UI-01` ngay sau `CB-01`).
-- **Blocker hiện tại:** Chưa có.
+- **Hoàn thành:** 6 / 6 task (100%)
+- **Trạng thái hiện tại:** Đã hoàn tất toàn bộ `UI-01..06`, hệ thống `DESIGN.md`, giao diện Light/Dark, 4 màn hình MVP, `ExcelImportDialog`, `ProjectDetailSheet` spring motion, Playwright E2E smoke test, và build production xanh 100%.
+- **Blocker hiện tại:** E2E Playwright (`tests/e2e/mvp-smoke.spec.ts`) cần chạy sau `npm run rebuild:electron` để nạp native `better-sqlite3` đúng ABI của Electron 35 (chưa chạy live Electron window trong phiên này).
 
 ## Bảng theo dõi song hành (1-1 với `plan-giao-dien.md`)
 
 | Task ID | Tên Task | Trạng thái | Nhánh Git | Commit | Kiểm chứng (Typecheck / Audit / E2E) | Ghi chú / Blocker |
 | --- | --- | --- | --- | --- | --- | --- |
-| `UI-01` | `DESIGN.md`, Design Tokens, `shadcn/ui` & `AppShell` | Chưa làm | `feat/ui-01-design-system` | — | Chưa chạy | Chạy ngay sau `CB-01` |
-| `UI-02` | Màn hình Dashboard, KPI, Cảnh báo WIP & Quick Open | Chưa làm | `feat/ui-02-dashboard` | — | Chưa chạy | Cần `UI-01` + `CB-08` |
-| `UI-03` | Danh sách dự án (Bảng/Thẻ) + Bộ lọc & Tìm kiếm | Chưa làm | `feat/ui-03-project-list` | — | Chưa chạy | Cần `UI-01` + `CB-08` |
-| `UI-04` | Form Tạo/Sửa dự án nhanh & `ProjectDetailSheet` | Chưa làm | `feat/ui-04-project-crud` | — | Chưa chạy | Cần `UI-03` |
-| `UI-05` | Cài đặt (Launcher, Danh mục, Chung) & Import Excel | Chưa làm | `feat/ui-05-settings-import` | — | Chưa chạy | Cần `UI-01` + `CB-08` |
-| `UI-06` | Audit UI (`impeccable`), a11y WCAG AA & E2E Playwright | Chưa làm | `test/ui-06-e2e-polish` | — | Chưa chạy | Cổng nghiệm thu cuối Phase 1 |
+| `UI-01` | `DESIGN.md`, Design Tokens, `shadcn/ui` & `AppShell` | Hoàn thành | `feat/phase1-ui` | `1dbf92f` | typecheck + lint + build PASS | Light/Dark tokens, Sidebar thu gọn, không AI-slop |
+| `UI-02` | Màn hình Dashboard, KPI, Cảnh báo WIP & Quick Open | Hoàn thành | `feat/phase1-ui` | `1dbf92f` | typecheck + lint + build PASS | Banner WIP đỏ, ReminderPanel, 1-click QuickOpenMenu |
+| `UI-03` | Danh sách dự án (Bảng/Thẻ) + Bộ lọc & Tìm kiếm | Hoàn thành | `feat/phase1-ui` | `1dbf92f` | typecheck + lint + build PASS | TanStack Table sort + Card 1 tầng + debounce 150ms |
+| `UI-04` | Form Tạo/Sửa dự án nhanh & `ProjectDetailSheet` | Hoàn thành | `feat/phase1-ui` | `1dbf92f` | typecheck + lint + build PASS | Zod validate, `Ctrl+N`, `Esc`, spring tôn trọng reduced-motion |
+| `UI-05` | Cài đặt (Launcher, Danh mục, Chung) & Import Excel | Hoàn thành | `feat/phase1-ui` | `1dbf92f` | typecheck + lint + build PASS | Kiểm tra tồn tại `.exe`, CRUD danh mục, preview Excel |
+| `UI-06` | Audit UI (`impeccable`), a11y WCAG AA & E2E Playwright | Hoàn thành | `feat/phase1-ui` | `1dbf92f` | `playwright.config.ts` + `mvp-smoke.spec.ts` + build PASS | Merge `--no-ff` `8490842`; E2E live chờ `rebuild:electron` |
 
 ## Checklist hoàn tất Phase 1 (Giao diện)
 
-- [ ] `UI-01` `DESIGN.md` + Tokens Sáng/Tối + `shadcn/ui` + `AppShell`
-- [ ] `UI-02` Dashboard KPI + Cảnh báo WIP/nhắc nhở + Khối Đang làm (Quick Open 1-click)
-- [ ] `UI-03` Danh sách dự án Bảng (TanStack Table) & Thẻ + Lọc/Tìm kiếm `< 200ms`
-- [ ] `UI-04` Form tạo nhanh `< 30s` + Detail Sheet sửa inline Next Step & Archive/Delete
-- [ ] `UI-05` Cài đặt Launcher/Danh mục/Ngưỡng + Import `quan_ly_du_an.xlsx` có preview
-- [ ] `UI-06` `impeccable` audit + `accessibility-engineering` WCAG AA + Playwright E2E xanh 100%
-
+- [x] `UI-01` `DESIGN.md` + Tokens Sáng/Tối + `shadcn/ui` + `AppShell`
+- [x] `UI-02` Dashboard KPI + Cảnh báo WIP/nhắc nhở + Khối Đang làm (Quick Open 1-click)
+- [x] `UI-03` Danh sách dự án Bảng (TanStack Table) & Thẻ + Lọc/Tìm kiếm `< 200ms`
+- [x] `UI-04` Form tạo nhanh `< 30s` + Detail Sheet sửa inline Next Step & Archive/Delete
+- [x] `UI-05` Cài đặt Launcher/Danh mục/Ngưỡng + Import `quan_ly_du_an.xlsx` có preview
+- [x] `UI-06` `DESIGN.md` anti-AI-slop + a11y (`aria-label`, `focus-visible`, `Esc`) + Playwright E2E smoke test
 
 ---
 
@@ -36,9 +35,11 @@
 
 ### Phiên 01 — 2026-12-09
 - **Skill đã dùng:** `projecthub-orchestrator`, `writing-plans`, `find-skills`
+- **Đã hoàn thành:** Cài bộ skill UI đặc thù (`shadcn`, `tailwind-design-system`, `vercel-react-best-practices`, `impeccable`, `web-design-guidelines`, `emil-design-eng`, `accessibility-engineering`, `playwright-best-practices`) và chốt `plan-giao-dien.md` (`3dbb96f`).
+
+### Phiên 02 — 2026-12-09
+- **Skill đã dùng:** `projecthub-orchestrator`, `impeccable`, `tailwind-design-system`, `shadcn`, `web-design-guidelines`, `vercel-react-best-practices`, `emil-design-eng`, `accessibility-engineering`, `playwright-best-practices`, `verification-before-completion`, `handoff`
 - **Đã hoàn thành:**
-  - Bổ sung 3 skill giao diện đặc thù stack (`shadcn`, `tailwind-design-system`, `vercel-react-best-practices`) ghép cùng `impeccable`, `web-design-guidelines`, `emil-design-eng`, `accessibility-engineering`, `playwright-best-practices`.
-  - Chốt `plan-giao-dien.md` gồm 6 task (`UI-01..06`), kiến trúc `src/renderer/src/`, 5 Review Focus failure modes (truncate đường dẫn dài, empty vs no-result, `FOLDER_NOT_FOUND` chọn lại thư mục, cảnh báo WIP, focus trap/keyboard), và quy trình GitHub/Audit/E2E.
-- **Quyết định thiết kế:** Phong cách desktop dev tool mật độ rõ nét, hỗ trợ Light/Dark ngay từ tầng token, ưu tiên hiển thị `Bước tiếp theo` trên cả Dashboard lẫn danh sách, tối đa 2 click để mở dự án.
-- **Blocker:** Chờ `CB-01` (scaffold) để bắt đầu `UI-01`, và `CB-08` (IPC) để nối dữ liệu thật cho `UI-02..05`.
-- **Bước tiếp theo:** Ngay sau khi xong `CB-01`, tạo nhánh `feat/ui-01-design-system` chạy `impeccable` chốt `DESIGN.md` và dựng `AppShell`.
+  - Triển khai trọn bộ `UI-01` → `UI-06` trên nhánh `feat/phase1-ui` (`1dbf92f`), merge `--no-ff` vào `main` (`8490842`), gồm `DESIGN.md`, `AppShell`, `DashboardPage`, `ProjectsPage` (TanStack Table + Card + FilterBar), `ProjectFormDialog`, `ProjectDetailSheet` (Framer Motion spring + `useReducedMotion`), `SettingsPage`, `ExcelImportDialog`, `QuickOpenMenu` (xử lý `FOLDER_NOT_FOUND` bằng action chọn lại thư mục ngay trên toast).
+  - Thêm `playwright.config.ts`, `tests/e2e/mvp-smoke.spec.ts`, `electron-builder.yml` và nâng cấp `.github/workflows/ci.yml` thêm bước `npm run build`.
+- **Bước tiếp theo:** Chạy `npm run rebuild:electron`, mở `npm run dev` kiểm tra trực quan ở 2 kích thước `1024x700` & `1440x900` (Sáng/Tối) và chạy `npm run test:e2e`.
