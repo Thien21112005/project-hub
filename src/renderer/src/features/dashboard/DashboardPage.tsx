@@ -95,10 +95,10 @@ export function DashboardPage(): JSX.Element {
             className="flex flex-col justify-between rounded-xl bg-primary p-4 text-left text-primary-foreground shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:col-span-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold tracking-tight text-primary-foreground/90">
+              <span className="text-xs font-semibold tracking-tight text-primary-foreground">
                 Đang làm song song
               </span>
-              <span className="rounded-full bg-black/15 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
+              <span className="rounded-md bg-background px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-primary shadow-sm">
                 Tiến độ TB <AnimatedNumber value={summary?.avgActiveProgress ?? 0} suffix="%" />
               </span>
             </div>
@@ -108,7 +108,7 @@ export function DashboardPage(): JSX.Element {
                 value={wipCount}
                 className="text-3xl font-bold tabular-nums tracking-tight text-primary-foreground"
               />
-              <span className="text-sm font-medium text-primary-foreground/80">
+              <span className="text-sm font-medium text-primary-foreground/90">
                 / {wipLimit} dự án
               </span>
             </div>
@@ -124,12 +124,12 @@ export function DashboardPage(): JSX.Element {
                     animate={{ scaleX: 1 }}
                     transition={{ delay: idx * 0.05, duration: 0.25 }}
                     className={cn(
-                      'h-1.5 flex-1 origin-left rounded-full transition-colors',
+                      'h-2 flex-1 origin-left rounded-full transition-colors',
                       filled
                         ? overflow
                           ? 'bg-amber-200'
                           : 'bg-primary-foreground'
-                        : 'bg-primary-foreground/25'
+                        : 'bg-black/20'
                     )}
                   />
                 );
