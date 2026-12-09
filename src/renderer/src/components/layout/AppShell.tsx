@@ -103,7 +103,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                 aria-label="Thu gọn thanh bên"
                 title="Thu gọn thanh bên"
                 onClick={toggleSidebar}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-rail-muted transition-colors hover:bg-foreground/10 hover:text-rail-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <PanelLeftClose className="h-4 w-4" />
               </button>
@@ -134,7 +134,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                     sidebarCollapsed ? 'h-10 justify-center px-0' : 'h-10 justify-between px-3',
                     active
                       ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-rail-muted hover:bg-white/10 hover:text-rail-foreground'
+                      : 'text-rail-muted hover:bg-foreground/10 hover:text-rail-foreground'
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -150,7 +150,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                         'rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums',
                         active
                           ? 'bg-primary-foreground/20 text-primary-foreground'
-                          : 'bg-white/10 text-rail-foreground'
+                          : 'bg-foreground/10 text-rail-foreground'
                       )}
                     >
                       {countBadge}
@@ -170,7 +170,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
               aria-label="Mở rộng thanh bên"
               title="Mở rộng thanh bên"
               onClick={toggleSidebar}
-              className="flex h-9 w-full items-center justify-center rounded-xl text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground"
+              className="flex h-9 w-full items-center justify-center rounded-xl text-rail-muted transition-colors hover:bg-foreground/10 hover:text-rail-foreground"
             >
               <PanelLeftOpen className="h-4 w-4" />
             </button>
@@ -182,7 +182,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
             title="Nhập danh sách dự án từ Excel"
             onClick={() => setImportDialogOpen(true)}
             className={cn(
-              'flex h-9 w-full items-center rounded-xl text-xs font-medium text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground',
+              'flex h-9 w-full items-center rounded-xl text-xs font-medium text-rail-muted transition-colors hover:bg-foreground/10 hover:text-rail-foreground',
               sidebarCollapsed ? 'justify-center px-0' : 'gap-2.5 px-3'
             )}
           >
@@ -196,7 +196,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
             title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
             onClick={() => void handleToggleTheme()}
             className={cn(
-              'flex h-9 w-full items-center rounded-xl text-xs font-medium text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground',
+              'flex h-9 w-full items-center rounded-xl text-xs font-medium text-rail-muted transition-colors hover:bg-foreground/10 hover:text-rail-foreground',
               sidebarCollapsed ? 'justify-center px-0' : 'gap-2.5 px-3'
             )}
           >

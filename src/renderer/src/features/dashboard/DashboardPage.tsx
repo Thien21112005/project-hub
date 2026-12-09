@@ -78,24 +78,26 @@ export function DashboardPage(): JSX.Element {
           aria-label="Chỉ số tổng quan"
           className="grid grid-cols-1 gap-3 lg:grid-cols-12"
         >
-          {/* Left: High-contrast Espresso WIP Focus Block */}
+          {/* Left: Warm Terracotta Active Focus Block (adapts cleanly to Light & Dark) */}
           <button
             type="button"
             onClick={() => jumpToProjects(activeStatusId)}
-            className="flex flex-col justify-between rounded-xl border border-rail-border bg-rail p-4 text-left text-rail-foreground transition-transform hover:scale-[1.005] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:col-span-4"
+            className="flex flex-col justify-between rounded-xl border border-primary/30 bg-primary/10 p-4 text-left text-foreground transition-colors hover:border-primary/50 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:col-span-4"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-rail-muted">Đang làm song song</span>
-              <span className="rounded-full bg-primary/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+              <span className="inline-flex rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                Đang làm song song
+              </span>
+              <span className="rounded-full bg-background/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
                 Tiến độ TB {summary?.avgActiveProgress ?? 0}%
               </span>
             </div>
 
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-bold tabular-nums tracking-tight">
+              <span className="font-mono text-3xl font-bold tabular-nums tracking-tight text-primary">
                 {wipCount}
               </span>
-              <span className="font-mono text-sm text-rail-muted">/ {wipLimit} dự án</span>
+              <span className="font-mono text-sm text-muted-foreground">/ {wipLimit} dự án</span>
             </div>
 
             {/* Segmented WIP meter blocks */}
@@ -112,7 +114,7 @@ export function DashboardPage(): JSX.Element {
                         ? overflow
                           ? 'bg-destructive'
                           : 'bg-primary'
-                        : 'bg-white/15'
+                        : 'bg-primary/20'
                     )}
                   />
                 );

@@ -4,10 +4,10 @@
 
 @layer base {
   :root {
-    --rail: 24 12% 11%;
-    --rail-foreground: 38 33% 95%;
-    --rail-muted: 28 10% 62%;
-    --rail-border: 24 11% 20%;
+    --rail: 36 28% 93.5%;
+    --rail-foreground: 24 20% 13%;
+    --rail-muted: 25 12% 42%;
+    --rail-border: 34 20% 85%;
 
     --background: 40 33% 97%;
     --foreground: 24 18% 12%;
