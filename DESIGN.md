@@ -1,20 +1,23 @@
-# DESIGN.md — ProjectHub Design System (Operate Mode)
+# DESIGN.md — ProjectHub "Warm Studio Workbench"
 
-## Aesthetic Direction
-- **Mode:** Operate — offline desktop workbench for software engineers. Earned familiarity, tight precision, zero ornament.
-- **Surface Hierarchy (3 neutral layers):**
-  1. **Sidebar / Chrome (`--sidebar`)**: slightly cooler/deeper neutral framing navigation and workspace utilities.
-  2. **Canvas (`--background`)**: primary reading and working ground.
-  3. **Elevated Surface (`--card` / `--popover`)**: tables, strips, dialogs, Radix portals — elevation declared once via `1px` border (`border-border`), soft offset shadow reserved for floating overlays only.
+## Visual World & Signature Identity
+- **Concept:** Tactile developer studio workbench — warm alabaster paper canvas framed by a deep espresso architectural navigation rail, anchored by **Persimmon Terracotta** (action), **Emerald Teal** (progress & completion), **Warm Marigold** (Next Step focus & attention), and **Deep Plum** (IDE/tool launches).
+- **Why not blue-on-white:** Generic enterprise blue blends into every boilerplate SaaS app. Warm paper + dark espresso chrome + multi-hue semantic color coding gives ProjectHub instant personal-tool character while keeping WCAG AA contrast (`>= 4.5:1`).
 
-## Strict Anti-Slop Rules (`impeccable` craft-floor)
-- Zero decorative gradients, zero frosted-glass blur as decoration, zero nested card-in-card stacks.
-- Zero one-sided accent bars (`border-l-2` on cards/rows) — use leading icons (`CornerDownRight`), subtle surface tints, or typographic weight.
-- Zero generic 6-card KPI grids — use a single unified horizontal metrics bar separated by `1px` hairlines.
-- Zero unstyled native `<select>` dropdowns — every dropdown uses portal-rendered `@radix-ui/react-select` or `@radix-ui/react-dropdown-menu`.
-- Theme all browser surfaces: custom slim scrollbars, `::selection`, `caret-color`, focus-visible rings, and `tabular-nums`.
+## Color Roles
+| Role | Light Mode | Dark Mode | Purpose |
+| --- | --- | --- | --- |
+| Rail (`--rail`) | `#1C1917` Espresso Ink | `#0D0C0B` Obsidian | Permanent high-contrast navigation anchor |
+| Canvas (`--background`) | `#FAF8F4` Warm Alabaster | `#141210` Charcoal Espresso | Primary reading & working ground |
+| Surface (`--card`) | `#FFFFFF` Warm White | `#1D1A17` Elevated Slate | Tables, panels, cards, Radix portals |
+| Action (`--primary`) | `#E05A2B` Terracotta | `#F26B3A` Tangerine | Primary CTA, active nav indicator, key actions |
+| Progress (`--teal`) | `#0F8B7D` Emerald Teal | `#2DD4BF` Mint Teal | Progress bars, completed metrics, ready launchers |
+| Focus (`--warning`) | `#D97706` Marigold | `#FBBF24` Warm Gold | Next Step highlight chip, stale warnings |
+| Launch (`--plum`) | `#7C3AED` Studio Plum | `#A78BFA` Soft Violet | Tech tags & IDE launcher accents |
+| Danger (`--destructive`) | `#DC2626` Crimson | `#F87171` Coral Red | WIP exceeded, overdue deadlines, hard delete |
 
-## Typography & Spacing
-- Single clean sans family (`Inter`, `Segoe UI`, `system-ui`), fixed rem scale (12 / 13 / 14 / 16 / 18px), tight tracking (`-0.015em` to `-0.02em`).
-- Monospace (`JetBrains Mono`, `Cascadia Code`, `Consolas`) reserved strictly for real data: `PRJ-001` codes, file paths, dates, and percentages (`tabular-nums`).
-- Strict 4px / 8px spacing grid.
+## Layout & Control Ergonomics
+- **Slim Dark Icon Rail (68px)** on the left + **Top Workspace Bar** with instant search and tactile terracotta CTA (`Ctrl N`).
+- **Joined Split-Button Group** for Quick Open (`Thư mục | IDE ▾`) instead of scattered buttons.
+- **Horizontal Status Pill Bar** on Projects page for 1-click status filtering with live counts.
+- **Zero Slop:** No native `<select>` (all Radix portals), no `border-l-2` bars, no generic 6-card KPI boxes, themed slim scrollbars & selection.

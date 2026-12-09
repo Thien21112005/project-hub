@@ -30,13 +30,7 @@ export function ProjectsPage(): JSX.Element {
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         title={`Dự án (${projects.length})`}
-        description="Quản lý tập trung toàn bộ dự án, lọc đa tiêu chí và mở nhanh trong 1 click."
-        actions={
-          <Button size="sm" onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="h-4 w-4" />
-            <span>Dự án mới</span>
-          </Button>
-        }
+        description="Lọc 1-click theo trạng thái, xem dạng bảng hoặc thẻ và mở IDE tức thì."
       />
 
       <ProjectFilterBar />

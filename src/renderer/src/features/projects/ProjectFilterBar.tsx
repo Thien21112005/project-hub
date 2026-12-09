@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
-import { LayoutGrid, List, RotateCcw, Search } from 'lucide-react';
+import { LayoutGrid, List, RotateCcw } from 'lucide-react';
 import { Button } from '@renderer/components/ui/button';
-import { Input } from '@renderer/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -9,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@renderer/components/ui/select';
+import { cn } from '@renderer/lib/utils';
 import { useProjectStore } from '@renderer/stores/use-project-store';
 import { useUiStore } from '@renderer/stores/use-ui-store';
 
@@ -23,21 +22,6 @@ export function ProjectFilterBar(): JSX.Element {
   const viewMode = useUiStore((s) => s.viewMode);
   const setViewMode = useUiStore((s) => s.setViewMode);
 
-  const [searchInput, setSearchInput] = useState(filter.search ?? '');
-
-  useEffect(() => {
-    setSearchInput(filter.search ?? '');
-  }, [filter.search]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if ((filter.search ?? '') !== searchInput) {
-        setFilter({ search: searchInput || undefined });
-      }
-    }, 150);
-    return () => window.clearTimeout(timer);
-  }, [searchInput, filter.search, setFilter]);
-
   const statuses = categories.filter((c) => c.group === 'status');
   const types = categories.filter((c) => c.group === 'type');
   const priorities = categories.filter((c) => c.group === 'priority');
@@ -51,39 +35,86 @@ export function ProjectFilterBar(): JSX.Element {
   );
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-sidebar/50 px-6 py-2.5">
-      <div className="flex flex-1 flex-wrap items-center gap-2">
-        <div className="relative min-w-[220px] max-w-xs flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-muted-foreground" />
-          <Input
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Tìm mã, tên, tech, bước tiếp theo..."
-            aria-label="Tìm kiếm dự án"
-            className="h-8 pl-8 text-xs"
-          />
-        </div>
-
-        <div className="w-[148px]">
-          <Select
-            value={filter.statusId ? String(filter.statusId) : ALL}
-            onValueChange={(v) => setFilter({ statusId: v === ALL ? undefined : Number(v) })}
+    <div className="space-y-2.5 border-b border-border bg-card/50 px-6 py-3">
+      {/* Row 1: 1-Click Tactile Colored Status Pill Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc nhanh trạng thái">
+          <button
+            type="button"
+            onClick={() => setFilter({ statusId: undefined })}
+            className={cn(
+              'h-7 rounded-full border px-3 text-xs font-medium transition-all',
+              !filter.statusId
+                ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                : 'border-border bg-background text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground'
+            )}
           >
-            <SelectTrigger aria-label="Lọc theo trạng thái">
-              <SelectValue placeholder="Trạng thái" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Tất cả trạng thái</SelectItem>
-              {statuses.map((s) => (
-                <SelectItem key={s.id} value={String(s.id)}>
-                  {s.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            Tất cả
+          </button>
+          {statuses.map((s) => {
+            const active = filter.statusId === s.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setFilter({ statusId: active ? undefined : s.id })}
+                className={cn(
+                  'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-all',
+                  active
+                    ? 'border-transparent text-white shadow-sm'
+                    : 'border-border bg-background text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground'
+                )}
+                style={active ? { backgroundColor: s.color } : undefined}
+              >
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: active ? '#FFFFFF' : s.color }}
+                  aria-hidden="true"
+                />
+                <span>{s.name}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="w-[152px]">
+        {/* View Switcher Pill */}
+        <div className="inline-flex items-center rounded-full border border-border bg-background p-0.5">
+          <button
+            type="button"
+            aria-label="Chế độ xem bảng"
+            title="Xem dạng bảng"
+            onClick={() => setViewMode('table')}
+            className={cn(
+              'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors',
+              viewMode === 'table'
+                ? 'bg-rail text-rail-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            <List className="h-3.5 w-3.5" />
+            <span>Bảng</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Chế độ xem thẻ"
+            title="Xem dạng thẻ"
+            onClick={() => setViewMode('card')}
+            className={cn(
+              'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors',
+              viewMode === 'card'
+                ? 'bg-rail text-rail-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            <LayoutGrid className="h-3.5 w-3.5" />
+            <span>Thẻ</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Row 2: Secondary Radix Selects + Archive Toggle */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="w-[156px]">
           <Select
             value={filter.typeId ? String(filter.typeId) : ALL}
             onValueChange={(v) => setFilter({ typeId: v === ALL ? undefined : Number(v) })}
@@ -102,7 +133,7 @@ export function ProjectFilterBar(): JSX.Element {
           </Select>
         </div>
 
-        <div className="w-[132px]">
+        <div className="w-[136px]">
           <Select
             value={filter.priorityId ? String(filter.priorityId) : ALL}
             onValueChange={(v) => setFilter({ priorityId: v === ALL ? undefined : Number(v) })}
@@ -121,14 +152,14 @@ export function ProjectFilterBar(): JSX.Element {
           </Select>
         </div>
 
-        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
+        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
           <input
             type="checkbox"
             checked={Boolean(filter.includeArchived)}
             onChange={(e) => setFilter({ includeArchived: e.target.checked })}
             className="h-3.5 w-3.5 rounded border-input accent-primary"
           />
-          <span>Đã lưu trữ</span>
+          <span>Hiện đã lưu trữ</span>
         </label>
 
         {hasActiveFilter ? (
@@ -136,41 +167,13 @@ export function ProjectFilterBar(): JSX.Element {
             type="button"
             variant="ghost"
             size="sm"
-            className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
-            onClick={() => {
-              setSearchInput('');
-              resetFilter();
-            }}
+            className="h-8 rounded-full px-3 text-xs text-primary hover:bg-primary/10 hover:text-primary"
+            onClick={resetFilter}
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Xóa lọc</span>
+            <span>Xóa bộ lọc</span>
           </Button>
         ) : null}
-      </div>
-
-      <div className="inline-flex items-center rounded-md border border-border bg-background p-0.5">
-        <Button
-          type="button"
-          variant={viewMode === 'table' ? 'secondary' : 'ghost'}
-          size="sm"
-          aria-label="Chế độ xem bảng"
-          title="Xem dạng bảng"
-          onClick={() => setViewMode('table')}
-          className="h-7 px-2"
-        >
-          <List className="h-3.5 w-3.5" />
-        </Button>
-        <Button
-          type="button"
-          variant={viewMode === 'card' ? 'secondary' : 'ghost'}
-          size="sm"
-          aria-label="Chế độ xem thẻ"
-          title="Xem dạng thẻ"
-          onClick={() => setViewMode('card')}
-          className="h-7 px-2"
-        >
-          <LayoutGrid className="h-3.5 w-3.5" />
-        </Button>
       </div>
     </div>
   );

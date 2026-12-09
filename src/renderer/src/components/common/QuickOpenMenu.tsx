@@ -1,6 +1,5 @@
 import { ChevronDown, FolderOpen, Terminal } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@renderer/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -78,33 +77,34 @@ export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps):
   };
 
   return (
-    <div className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-      <Button
+    <div
+      className="inline-flex items-center overflow-hidden rounded-full border border-border bg-background shadow-sm"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <button
         type="button"
-        variant="outline"
-        size={compact ? 'icon' : 'sm'}
-        className={compact ? 'h-7 w-7' : 'h-7 px-2 text-xs'}
         aria-label={`Mở thư mục ${project.name}`}
         title={project.folderPath ? `Mở thư mục: ${project.folderPath}` : 'Chưa có đường dẫn thư mục'}
         onClick={() => void handleOpenFolder()}
+        className="inline-flex h-7 items-center gap-1.5 px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-teal/15 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        <FolderOpen className="h-3.5 w-3.5" />
+        <FolderOpen className="h-3.5 w-3.5 text-teal" />
         {!compact ? <span>Thư mục</span> : null}
-      </Button>
+      </button>
+
+      <span className="h-4 w-px bg-border" aria-hidden="true" />
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
+          <button
             type="button"
-            variant="outline"
-            size="sm"
             aria-label={`Mở ${project.name} bằng IDE`}
-            className="h-7 gap-1 px-2 text-xs"
+            className="inline-flex h-7 items-center gap-1 px-2.5 text-xs font-medium text-plum transition-colors hover:bg-plum/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <Terminal className="h-3.5 w-3.5" />
-            {!compact ? <span>Mở bằng</span> : null}
-            <ChevronDown className="h-3 w-3 opacity-60" />
-          </Button>
+            {!compact ? <span>IDE</span> : null}
+            <ChevronDown className="h-3 w-3 opacity-70" />
+          </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Mở bằng công cụ</DropdownMenuLabel>
@@ -120,7 +120,7 @@ export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps):
                 <span className="flex items-center gap-2">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      launcher.pathExists ? 'bg-emerald-500' : 'bg-warning'
+                      launcher.pathExists ? 'bg-teal' : 'bg-warning'
                     }`}
                   />
                   <span>{launcher.name}</span>
