@@ -61,3 +61,10 @@
   - Đổi bố cục sang **Icon Rail dọc 72px bên trái + Top Command Dock** (tìm kiếm toàn cục dạng pill + nút hành động bo tròn phía trên).
   - Nút mở nhanh chuyển thành **Split-Button Pill liền khối** (`Thư mục | IDE ▾`); thanh lọc trạng thái trên trang Dự án chuyển thành **dải pill màu bấm 1 click**; Dashboard có khối đồng hồ WIP nền espresso phân vạch sống động.
   - Xác nhận `impeccable detect --json --changed` = `[]`, `typecheck`, `lint`, `build` PASS 100%.
+
+### Phiên 05 — 2026-12-10 (Logo, UX Copy, DatePicker, Motion & Contrast Polish)
+- **Đã hoàn thành (`41b1e21` → `81e55a5`):**
+  - Thiết kế logo SVG riêng (`ProjectHubLogo.tsx`, `build/logo.svg`), khôi phục thanh bên đóng/mở gọn 1 dòng, đồng bộ chế độ Sáng/Tối.
+  - Việt hóa toàn bộ nhãn kỹ thuật sang ngôn ngữ thân thiện người dùng, bỏ số `0` có chấm giữa.
+  - Tự dựng `DatePicker` tiếng Việt hỗ trợ gõ số tự chèn dấu `/` (`dd/mm/yyyy`) lẫn chọn lịch, sửa bug reset form khi gõ tiến độ (`useMemo`), tắt popup HTML mặc định bằng `FieldError` inline.
+  - Đại tu thanh lọc trạng thái và cả 3 tab Cài đặt sang tab gạch chân trượt lò xo (`layoutId`), thêm luồng màn trống → mở form → bảng 2 cột có hiệu ứng, chuyển trang directional spring, đẩy tương phản Terracotta >5.5:1 và ẩn thanh cuộn xấu.

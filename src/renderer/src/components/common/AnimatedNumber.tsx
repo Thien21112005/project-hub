@@ -21,3 +21,4 @@ export function AnimatedNumber({
 
   return <motion.span className={className}>{display}</motion.span>;
 }
+
