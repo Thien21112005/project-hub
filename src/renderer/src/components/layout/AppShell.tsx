@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { motion } from 'framer-motion';
 import {
   FileSpreadsheet,
   FolderKanban,
@@ -55,16 +56,14 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
-      {/* Collapsible Espresso Sidebar */}
-      <aside
+      {/* Collapsible Sidebar with spring width & sliding active pill */}
+      <motion.aside
         aria-label="Điều hướng chính"
-        className={cn(
-          'flex shrink-0 flex-col justify-between border-r border-rail-border bg-rail text-rail-foreground transition-[width] duration-200',
-          sidebarCollapsed ? 'w-[68px]' : 'w-[228px]'
-        )}
+        animate={{ width: sidebarCollapsed ? 68 : 228 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+        className="flex shrink-0 flex-col justify-between overflow-hidden border-r border-rail-border bg-rail text-rail-foreground"
       >
         <div>
-          {/* Brand Header + Collapse Toggle */}
           <div
             className={cn(
               'flex h-14 items-center border-b border-rail-border px-3',
@@ -77,7 +76,13 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                 onClick={() => setActivePage('dashboard')}
                 className="flex items-center gap-2.5 overflow-hidden text-left focus-visible:outline-none"
               >
-                <ProjectHubLogo className="h-8 w-8" />
+                <motion.div
+                  whileHover={{ rotate: -6, scale: 1.08 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 20 }}
+                >
+                  <ProjectHubLogo className="h-8 w-8" />
+                </motion.div>
                 <div className="min-w-0">
                   <div className="truncate text-sm font-bold tracking-tight text-rail-foreground">
                     ProjectHub
@@ -86,15 +91,17 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                 </div>
               </button>
             ) : (
-              <button
+              <motion.button
                 type="button"
                 title="Mở rộng thanh bên"
                 aria-label="Mở rộng thanh bên"
                 onClick={toggleSidebar}
-                className="rounded-xl transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                whileHover={{ rotate: -6, scale: 1.08 }}
+                whileTap={{ scale: 0.94 }}
+                className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <ProjectHubLogo className="h-8 w-8" />
-              </button>
+              </motion.button>
             )}
 
             {!sidebarCollapsed ? (
@@ -110,7 +117,6 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
             ) : null}
           </div>
 
-          {/* Primary Navigation — single-line horizontal rows when expanded, clean icons when collapsed */}
           <nav className="space-y-1 p-2.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -130,14 +136,22 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                   title={item.label}
                   onClick={() => setActivePage(item.id)}
                   className={cn(
-                    'flex w-full items-center rounded-xl text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    'relative flex w-full items-center rounded-xl text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     sidebarCollapsed ? 'h-10 justify-center px-0' : 'h-10 justify-between px-3',
                     active
-                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      ? 'text-primary-foreground'
                       : 'text-rail-muted hover:bg-foreground/10 hover:text-rail-foreground'
                   )}
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
+                  {active ? (
+                    <motion.span
+                      layoutId="sidebar-active-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-xl bg-primary shadow-sm"
+                    />
+                  ) : null}
+
+                  <span className="relative z-10 flex min-w-0 items-center gap-2.5">
                     <Icon className="h-[18px] w-[18px] shrink-0" />
                     {!sidebarCollapsed ? (
                       <span className="whitespace-nowrap">{item.label}</span>
@@ -147,7 +161,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                   {!sidebarCollapsed && countBadge ? (
                     <span
                       className={cn(
-                        'rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums',
+                        'relative z-10 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums',
                         active
                           ? 'bg-primary-foreground/20 text-primary-foreground'
                           : 'bg-foreground/10 text-rail-foreground'
@@ -162,7 +176,6 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
           </nav>
         </div>
 
-        {/* Bottom Controls */}
         <div className="space-y-1 border-t border-rail-border p-2.5">
           {sidebarCollapsed ? (
             <button
@@ -200,23 +213,30 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
               sidebarCollapsed ? 'justify-center px-0' : 'gap-2.5 px-3'
             )}
           >
-            {isDark ? (
-              <Sun className="h-4 w-4 shrink-0 text-warning" />
-            ) : (
-              <Moon className="h-4 w-4 shrink-0 text-warning" />
-            )}
+            <motion.span
+              key={isDark ? 'sun' : 'moon'}
+              initial={{ rotate: -45, opacity: 0 }}
+              animate={{ rotate: 0, opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              className="shrink-0"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-warning" />
+              ) : (
+                <Moon className="h-4 w-4 text-warning" />
+              )}
+            </motion.span>
             {!sidebarCollapsed ? (
               <span className="whitespace-nowrap">{isDark ? 'Giao diện Sáng' : 'Giao diện Tối'}</span>
             ) : null}
           </button>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
-        {/* Balanced Top Workspace Bar (no awkward empty gap) */}
-        <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-6">
-          <div className="relative flex max-w-xl flex-1 items-center">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5 sm:px-6">
+          <div className="relative flex min-w-0 max-w-xl flex-1 items-center">
             <Search className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
@@ -229,15 +249,15 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
               }}
               placeholder="Tìm dự án theo tên, mã số, công nghệ hoặc bước tiếp theo..."
               aria-label="Tìm nhanh dự án"
-              className="h-9 w-full rounded-full border border-border bg-background pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="h-9 w-full rounded-full border border-border bg-background pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             {summary ? (
               <span
                 className={cn(
-                  'hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium lg:inline-flex',
+                  'hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium tabular-nums xl:inline-flex',
                   summary.wipExceeded
                     ? 'border-destructive/30 bg-destructive/10 text-destructive'
                     : 'border-teal/30 bg-teal/10 text-teal'
@@ -263,7 +283,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
               onClick={() => setImportDialogOpen(true)}
             >
               <FileSpreadsheet className="h-3.5 w-3.5 text-teal" />
-              <span>Nhập Excel</span>
+              <span className="hidden sm:inline">Nhập Excel</span>
             </Button>
 
             <Button

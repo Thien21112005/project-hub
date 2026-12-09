@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { Toaster } from 'sonner';
 import { AppShell } from '@renderer/components/layout/AppShell';
 import { DashboardPage } from '@renderer/features/dashboard/DashboardPage';
@@ -29,7 +30,6 @@ export function App(): JSX.Element {
     void refreshAll();
   }, [refreshAll]);
 
-  // Apply light/dark theme class to <html>
   useEffect(() => {
     const root = document.documentElement;
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -37,7 +37,6 @@ export function App(): JSX.Element {
     root.classList.toggle('dark', isDark);
   }, [settings.theme]);
 
-  // Global keyboard shortcut: Ctrl+N -> New Project
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
@@ -51,11 +50,22 @@ export function App(): JSX.Element {
   }, [setCreateDialogOpen]);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <AppShell>
-        {activePage === 'dashboard' ? <DashboardPage /> : null}
-        {activePage === 'projects' ? <ProjectsPage /> : null}
-        {activePage === 'settings' ? <SettingsPage /> : null}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activePage}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            {activePage === 'dashboard' ? <DashboardPage /> : null}
+            {activePage === 'projects' ? <ProjectsPage /> : null}
+            {activePage === 'settings' ? <SettingsPage /> : null}
+          </motion.div>
+        </AnimatePresence>
       </AppShell>
 
       <ProjectFormDialog
@@ -81,6 +91,6 @@ export function App(): JSX.Element {
       <ExcelImportDialog open={importDialogOpen} onOpenChange={setImportDialogOpen} />
 
       <Toaster position="bottom-right" richColors closeButton />
-    </>
+    </MotionConfig>
   );
 }

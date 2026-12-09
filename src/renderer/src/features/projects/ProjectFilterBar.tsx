@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { LayoutGrid, List, RotateCcw } from 'lucide-react';
 import { Button } from '@renderer/components/ui/button';
 import {
@@ -36,30 +37,35 @@ export function ProjectFilterBar(): JSX.Element {
 
   return (
     <div className="space-y-2.5 border-b border-border bg-card/50 px-6 py-3">
-      {/* Row 1: 1-Click Tactile Colored Status Pill Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc nhanh trạng thái">
-          <button
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Lọc nhanh trạng thái"
+        >
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.96 }}
             onClick={() => setFilter({ statusId: undefined })}
             className={cn(
-              'h-7 rounded-full border px-3 text-xs font-medium transition-all',
+              'h-7 rounded-full border px-3 text-xs font-medium transition-colors',
               !filter.statusId
                 ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                 : 'border-border bg-background text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground'
             )}
           >
             Tất cả
-          </button>
+          </motion.button>
           {statuses.map((s) => {
             const active = filter.statusId === s.id;
             return (
-              <button
+              <motion.button
                 key={s.id}
                 type="button"
+                whileTap={{ scale: 0.96 }}
                 onClick={() => setFilter({ statusId: active ? undefined : s.id })}
                 className={cn(
-                  'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-all',
+                  'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
                   active
                     ? 'border-transparent text-white shadow-sm'
                     : 'border-border bg-background text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground'
@@ -72,47 +78,47 @@ export function ProjectFilterBar(): JSX.Element {
                   aria-hidden="true"
                 />
                 <span>{s.name}</span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
-        {/* View Switcher Pill */}
+        {/* Sliding View Switcher Pill */}
         <div className="inline-flex items-center rounded-full border border-border bg-background p-0.5">
-          <button
-            type="button"
-            aria-label="Chế độ xem bảng"
-            title="Xem dạng bảng"
-            onClick={() => setViewMode('table')}
-            className={cn(
-              'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors',
-              viewMode === 'table'
-                ? 'bg-rail text-rail-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <List className="h-3.5 w-3.5" />
-            <span>Bảng</span>
-          </button>
-          <button
-            type="button"
-            aria-label="Chế độ xem thẻ"
-            title="Xem dạng thẻ"
-            onClick={() => setViewMode('card')}
-            className={cn(
-              'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors',
-              viewMode === 'card'
-                ? 'bg-rail text-rail-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            <span>Thẻ</span>
-          </button>
+          {(['table', 'card'] as const).map((mode) => {
+            const active = viewMode === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                aria-label={mode === 'table' ? 'Chế độ xem bảng' : 'Chế độ xem thẻ'}
+                onClick={() => setViewMode(mode)}
+                className={cn(
+                  'relative inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors',
+                  active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId="view-mode-pill"
+                    transition={{ type: 'spring', stiffness: 480, damping: 34 }}
+                    className="absolute inset-0 rounded-full bg-primary"
+                  />
+                ) : null}
+                <span className="relative z-10 inline-flex items-center gap-1">
+                  {mode === 'table' ? (
+                    <List className="h-3.5 w-3.5" />
+                  ) : (
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                  )}
+                  <span>{mode === 'table' ? 'Bảng' : 'Thẻ'}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Row 2: Secondary Radix Selects + Archive Toggle */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="w-[156px]">
           <Select
