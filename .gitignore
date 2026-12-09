@@ -1,0 +1,62 @@
+# AI Agent skills & local tooling
+.agents/
+.claude/
+.cursor/
+.windsurf/
+.codex/
+skills-lock.json
+graphify-out/
+RECOMMENDED_SKILLS.md
+
+# Dependencies
+node_modules/
+
+# Build & packaging outputs (Electron / Vite / electron-builder)
+dist/
+out/
+build/
+release/
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.snap
+
+# Local SQLite databases & backups
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Logs & caches
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+.eslintcache
+*.tsbuildinfo
+
+# IDE & OS files
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
