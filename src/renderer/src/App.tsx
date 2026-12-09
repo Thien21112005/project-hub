@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'sonner';
 import { AppShell } from '@renderer/components/layout/AppShell';
 import { DashboardPage } from '@renderer/features/dashboard/DashboardPage';
@@ -25,6 +25,13 @@ export function App(): JSX.Element {
   const refreshAll = useProjectStore((s) => s.refreshAll);
 
   const [editingProject, setEditingProject] = useState<ProjectDto | null>(null);
+  const pageOrder: Record<string, number> = { dashboard: 0, projects: 1, settings: 2 };
+  const prevPageRef = useRef(activePage);
+  const direction = (pageOrder[activePage] ?? 0) >= (pageOrder[prevPageRef.current] ?? 0) ? 1 : -1;
+
+  useEffect(() => {
+    prevPageRef.current = activePage;
+  }, [activePage]);
 
   useEffect(() => {
     void refreshAll();
@@ -50,15 +57,15 @@ export function App(): JSX.Element {
   }, [setCreateDialogOpen]);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <AppShell>
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activePage}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: direction * 16, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: direction * -12, scale: 0.99 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 30, mass: 0.8 }}
             className="flex min-h-0 flex-1 flex-col"
           >
             {activePage === 'dashboard' ? <DashboardPage /> : null}
@@ -91,6 +98,6 @@ export function App(): JSX.Element {
       <ExcelImportDialog open={importDialogOpen} onOpenChange={setImportDialogOpen} />
 
       <Toaster position="bottom-right" richColors closeButton />
-    </MotionConfig>
+    </>
   );
 }

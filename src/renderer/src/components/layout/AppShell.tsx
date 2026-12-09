@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { LayoutGroup, motion } from 'framer-motion';
 import {
   AlertCircle,
   FileSpreadsheet,
@@ -119,63 +119,66 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
             ) : null}
           </div>
 
-          <nav className="space-y-1 p-2.5">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = activePage === item.id;
-              const countBadge =
-                item.id === 'dashboard' && summary
-                  ? `${summary.activeCount}/${summary.wipLimit}`
-                  : item.id === 'projects' && summary
-                    ? String(summary.total)
-                    : null;
+          <LayoutGroup id="main-sidebar-nav">
+            <nav className="space-y-1 p-2.5">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = activePage === item.id;
+                const countBadge =
+                  item.id === 'dashboard' && summary
+                    ? `${summary.activeCount}/${summary.wipLimit}`
+                    : item.id === 'projects' && summary
+                      ? String(summary.total)
+                      : null;
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={active ? 'page' : undefined}
-                  title={item.label}
-                  onClick={() => setActivePage(item.id)}
-                  className={cn(
-                    'relative flex w-full items-center rounded-xl text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                    sidebarCollapsed ? 'h-10 justify-center px-0' : 'h-10 justify-between px-3',
-                    active
-                      ? 'text-primary-foreground'
-                      : 'text-rail-muted hover:bg-foreground/10 hover:text-rail-foreground'
-                  )}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="sidebar-active-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-xl bg-primary shadow-sm"
-                    />
-                  ) : null}
-
-                  <span className="relative z-10 flex min-w-0 items-center gap-2.5">
-                    <Icon className="h-[18px] w-[18px] shrink-0" />
-                    {!sidebarCollapsed ? (
-                      <span className="whitespace-nowrap">{item.label}</span>
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    whileTap={{ scale: 0.97 }}
+                    aria-current={active ? 'page' : undefined}
+                    title={item.label}
+                    onClick={() => setActivePage(item.id)}
+                    className={cn(
+                      'relative flex w-full items-center rounded-xl text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                      sidebarCollapsed ? 'h-10 justify-center px-0' : 'h-10 justify-between px-3',
+                      active
+                        ? 'text-primary-foreground'
+                        : 'text-rail-muted hover:bg-foreground/10 hover:text-rail-foreground'
+                    )}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="sidebar-active-pill"
+                        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                        className="absolute inset-0 rounded-xl bg-primary shadow-sm"
+                      />
                     ) : null}
-                  </span>
 
-                  {!sidebarCollapsed && countBadge ? (
-                    <span
-                      className={cn(
-                        'relative z-10 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums',
-                        active
-                          ? 'bg-primary-foreground/20 text-primary-foreground'
-                          : 'bg-foreground/10 text-rail-foreground'
-                      )}
-                    >
-                      {countBadge}
+                    <span className="relative z-10 flex min-w-0 items-center gap-2.5">
+                      <Icon className="h-[18px] w-[18px] shrink-0" />
+                      {!sidebarCollapsed ? (
+                        <span className="whitespace-nowrap">{item.label}</span>
+                      ) : null}
                     </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </nav>
+
+                    {!sidebarCollapsed && countBadge ? (
+                      <span
+                        className={cn(
+                          'relative z-10 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums',
+                          active
+                            ? 'bg-primary-foreground/20 text-primary-foreground'
+                            : 'bg-foreground/10 text-rail-foreground'
+                        )}
+                      >
+                        {countBadge}
+                      </span>
+                    ) : null}
+                  </motion.button>
+                );
+              })}
+            </nav>
+          </LayoutGroup>
         </div>
 
         <div className="space-y-1 border-t border-rail-border p-2.5">

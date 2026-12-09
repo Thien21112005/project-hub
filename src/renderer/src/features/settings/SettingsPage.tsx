@@ -227,10 +227,10 @@ export function SettingsPage(): JSX.Element {
           {activeTab === 'launchers' ? (
             <motion.div
               key="launchers"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.15 }}
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -14 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               className="grid grid-cols-1 gap-6 xl:grid-cols-12"
             >
               {/* Left: Configured Launchers List */}
@@ -371,10 +371,10 @@ export function SettingsPage(): JSX.Element {
           {activeTab === 'categories' ? (
             <motion.div
               key="categories"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.15 }}
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -14 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               className="space-y-5"
             >
               <form
@@ -476,10 +476,10 @@ export function SettingsPage(): JSX.Element {
           {activeTab === 'general' ? (
             <motion.form
               key="general"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.15 }}
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -14 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               onSubmit={(e) => void handleSaveGeneral(e)}
               className="grid grid-cols-1 gap-6 xl:grid-cols-12"
             >
