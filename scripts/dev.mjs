@@ -1,13 +1,15 @@
 import { spawn } from 'child_process';
-import { createRequire } from 'module';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 const env = { ...process.env };
 delete env['ELECTRON_RUN_AS_NODE'];
 
-const require = createRequire(import.meta.url);
-const electronViteBin = require.resolve('electron-vite/bin/electron-vite.js');
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const electronViteBin = path.join(rootDir, 'node_modules', 'electron-vite', 'bin', 'electron-vite.js');
 
 const child = spawn(process.execPath, [electronViteBin, 'dev'], {
+  cwd: rootDir,
   stdio: 'inherit',
   env
 });
