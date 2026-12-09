@@ -7,6 +7,13 @@ import { StatusBadge } from '@renderer/components/common/StatusBadge';
 import { Badge } from '@renderer/components/ui/badge';
 import { Button } from '@renderer/components/ui/button';
 import { Input } from '@renderer/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@renderer/components/ui/select';
 import { formatRelativeDate } from '@renderer/lib/utils';
 import { useProjectStore } from '@renderer/stores/use-project-store';
 import type { ProjectDto } from '@shared/types/project';
@@ -29,6 +36,7 @@ export function ProjectDetailSheet({
 
   const project = projectId !== null ? projects.find((p) => p.id === projectId) ?? null : null;
   const catById = new Map(categories.map((c) => [c.id, c]));
+  const statuses = categories.filter((c) => c.group === 'status');
 
   const [inlineNextStep, setInlineNextStep] = useState('');
   const [inlineProgress, setInlineProgress] = useState(0);
@@ -50,6 +58,23 @@ export function ProjectDetailSheet({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [projectId, onClose]);
+
+  const handleQuickStatusChange = async (newStatusId: string): Promise<void> => {
+    if (!project) return;
+    const res = await window.projectHub.projects.update(project.id, {
+      statusId: Number(newStatusId)
+    });
+    if (res.ok) {
+      if (res.data.wipExceeded) {
+        toast.warning('Đã đổi trạng thái, nhưng số dự án Đang làm vượt ngưỡng WIP.');
+      } else {
+        toast.success('Đã cập nhật trạng thái');
+      }
+      await refreshAll();
+    } else {
+      toast.error(res.error.message);
+    }
+  };
 
   const handleSaveQuickProgress = async (): Promise<void> => {
     if (!project) return;
@@ -99,7 +124,7 @@ export function ProjectDetailSheet({
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.15 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/40"
+            className="fixed inset-0 bg-black/45"
           />
 
           <motion.aside
@@ -113,19 +138,23 @@ export function ProjectDetailSheet({
                 ? { duration: 0 }
                 : { type: 'spring', stiffness: 420, damping: 36 }
             }
-            className="relative z-50 flex h-full w-full max-w-lg flex-col border-l border-border bg-card shadow-xl"
+            className="relative z-50 flex h-full w-full max-w-lg flex-col border-l border-border bg-card shadow-2xl"
           >
-            <header className="flex items-start justify-between gap-3 border-b border-border px-6 py-4">
+            <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
               <div className="min-w-0">
-                <span className="font-mono text-xs text-muted-foreground">{project.code}</span>
-                <h2 className="truncate text-base font-semibold text-foreground">{project.name}</h2>
+                <span className="font-mono text-[11px] text-muted-foreground">{project.code}</span>
+                <h2 className="truncate text-base font-semibold tracking-tight text-foreground">
+                  {project.name}
+                </h2>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
+                  className="h-8 w-8"
                   aria-label="Chỉnh sửa đầy đủ"
+                  title="Chỉnh sửa đầy đủ"
                   onClick={() => onEdit(project)}
                 >
                   <Edit3 className="h-4 w-4" />
@@ -134,7 +163,9 @@ export function ProjectDetailSheet({
                   type="button"
                   variant="ghost"
                   size="icon"
+                  className="h-8 w-8"
                   aria-label="Đóng chi tiết"
+                  title="Đóng (Esc)"
                   onClick={onClose}
                 >
                   <X className="h-4 w-4" />
@@ -142,30 +173,41 @@ export function ProjectDetailSheet({
               </div>
             </header>
 
-            <div className="flex-1 space-y-5 overflow-y-auto p-6">
+            <div className="flex-1 space-y-5 overflow-y-auto p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-1.5">
-                  <StatusBadge
-                    category={project.statusId ? catById.get(project.statusId) : undefined}
-                  />
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="w-[144px]">
+                    <Select
+                      value={project.statusId ? String(project.statusId) : ''}
+                      onValueChange={(v) => void handleQuickStatusChange(v)}
+                    >
+                      <SelectTrigger aria-label="Đổi nhanh trạng thái">
+                        <SelectValue placeholder="Trạng thái" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {statuses.map((s) => (
+                          <SelectItem key={s.id} value={String(s.id)}>
+                            {s.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <StatusBadge
                     category={project.priorityId ? catById.get(project.priorityId) : undefined}
                   />
                   <StatusBadge
                     category={project.typeId ? catById.get(project.typeId) : undefined}
                   />
-                  <StatusBadge
-                    category={project.sizeId ? catById.get(project.sizeId) : undefined}
-                  />
                 </div>
                 <QuickOpenMenu project={project} />
               </div>
 
               <section className="space-y-3 rounded-lg border border-border bg-background p-4">
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label
                     htmlFor="detail-next-step"
-                    className="text-xs font-semibold uppercase tracking-wide text-primary"
+                    className="text-xs font-semibold text-foreground"
                   >
                     Bước tiếp theo
                   </label>
@@ -177,7 +219,7 @@ export function ProjectDetailSheet({
                   />
                 </div>
 
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Tiến độ</span>
                     <span className="font-mono font-medium tabular-nums">{inlineProgress}%</span>
@@ -190,16 +232,16 @@ export function ProjectDetailSheet({
                     aria-label="Thanh tiến độ dự án"
                     value={inlineProgress}
                     onChange={(e) => setInlineProgress(Number(e.target.value))}
-                    className="w-full accent-primary"
+                    className="h-1.5 w-full cursor-pointer accent-primary"
                   />
                 </div>
 
-                <Button size="sm" onClick={() => void handleSaveQuickProgress()}>
-                  Lưu nhanh
+                <Button size="sm" className="h-8 text-xs" onClick={() => void handleSaveQuickProgress()}>
+                  Lưu cập nhật
                 </Button>
               </section>
 
-              <dl className="grid grid-cols-2 gap-3 text-xs">
+              <dl className="grid grid-cols-2 gap-3.5 text-xs">
                 <div>
                   <dt className="text-muted-foreground">Thư mục</dt>
                   <dd
@@ -215,7 +257,10 @@ export function ProjectDetailSheet({
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Repo URL</dt>
-                  <dd className="mt-0.5 truncate font-mono text-foreground">
+                  <dd
+                    className="mt-0.5 truncate font-mono text-foreground"
+                    title={project.repoUrl ?? undefined}
+                  >
                     {project.repoUrl || '—'}
                   </dd>
                 </div>
@@ -243,15 +288,15 @@ export function ProjectDetailSheet({
               {project.description ? (
                 <div className="space-y-1">
                   <h3 className="text-xs font-medium text-muted-foreground">Mô tả</h3>
-                  <p className="whitespace-pre-wrap text-sm text-foreground">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
                     {project.description}
                   </p>
                 </div>
               ) : null}
             </div>
 
-            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-6 py-3">
-              <Button variant="outline" size="sm" onClick={() => void handleArchive()}>
+            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-sidebar/50 px-5 py-3">
+              <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => void handleArchive()}>
                 <Archive className="h-3.5 w-3.5" />
                 <span>Lưu trữ (Archive)</span>
               </Button>
@@ -260,7 +305,7 @@ export function ProjectDetailSheet({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  className="h-8 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => setConfirmDelete(true)}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -268,10 +313,20 @@ export function ProjectDetailSheet({
                 </Button>
               ) : (
                 <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => setConfirmDelete(false)}
+                  >
                     Hủy
                   </Button>
-                  <Button variant="destructive" size="sm" onClick={() => void handleHardDelete()}>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => void handleHardDelete()}
+                  >
                     Xác nhận xóa vĩnh viễn
                   </Button>
                 </div>
@@ -283,4 +338,3 @@ export function ProjectDetailSheet({
     </AnimatePresence>
   );
 }
-

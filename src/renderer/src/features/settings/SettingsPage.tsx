@@ -1,9 +1,16 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, FolderOpen, Plus, Trash2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@renderer/components/layout/PageHeader';
 import { Button } from '@renderer/components/ui/button';
 import { Input } from '@renderer/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@renderer/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@renderer/components/ui/tabs';
 import { useProjectStore } from '@renderer/stores/use-project-store';
 import type { CategoryGroup, SettingMap } from '@shared/types/project';
@@ -14,6 +21,8 @@ const GROUP_LABELS: Record<CategoryGroup, string> = {
   size: 'Quy mô',
   priority: 'Ưu tiên'
 };
+
+const COLOR_SWATCHES = ['#2563EB', '#0EA5E9', '#16A34A', '#D97706', '#DC2626', '#64748B'];
 
 export function SettingsPage(): JSX.Element {
   const launchers = useProjectStore((s) => s.launchers);
@@ -31,10 +40,16 @@ export function SettingsPage(): JSX.Element {
   const [catName, setCatName] = useState('');
   const [catColor, setCatColor] = useState('#2563EB');
 
-  // General form
+  // General form — synced whenever settings load from SQLite
   const [wipLimit, setWipLimit] = useState(String(settings.wipLimit));
   const [staleDays, setStaleDays] = useState(String(settings.staleDays));
   const [theme, setTheme] = useState<SettingMap['theme']>(settings.theme);
+
+  useEffect(() => {
+    setWipLimit(String(settings.wipLimit));
+    setStaleDays(String(settings.staleDays));
+    setTheme(settings.theme);
+  }, [settings]);
 
   const handleBrowseExe = async (): Promise<void> => {
     const res = await window.projectHub.dialog.selectFile([
@@ -135,7 +150,7 @@ export function SettingsPage(): JSX.Element {
                       <span className="text-sm font-medium">{launcher.name}</span>
                       {launcher.pathExists ? (
                         <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Hợp lệ
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Sẵn sàng
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-xs text-warning">
@@ -143,17 +158,18 @@ export function SettingsPage(): JSX.Element {
                         </span>
                       )}
                     </div>
-                    <p className="truncate font-mono text-xs text-muted-foreground">
+                    <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
                       {launcher.exePath} · args: {launcher.argsTemplate}
                     </p>
                   </div>
                   <Button
                     variant="ghost"
                     size="icon"
+                    className="h-8 w-8"
                     aria-label={`Xóa launcher ${launcher.name}`}
                     onClick={() => void handleRemoveLauncher(launcher.id)}
                   >
-                    <Trash2 className="h-4 w-4 text-destructive" />
+                    <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
                   </Button>
                 </div>
               ))}
@@ -179,8 +195,15 @@ export function SettingsPage(): JSX.Element {
                     onChange={(e) => setLauncherExe(e.target.value)}
                     className="font-mono text-xs"
                   />
-                  <Button type="button" variant="outline" onClick={() => void handleBrowseExe()}>
-                    <FolderOpen className="h-4 w-4" />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 shrink-0"
+                    onClick={() => void handleBrowseExe()}
+                  >
+                    <FolderOpen className="h-3.5 w-3.5" />
+                    <span>Chọn</span>
                   </Button>
                 </div>
               </div>
@@ -191,8 +214,8 @@ export function SettingsPage(): JSX.Element {
                   onChange={(e) => setLauncherArgs(e.target.value)}
                   className="max-w-xs font-mono text-xs"
                 />
-                <Button type="submit" size="sm">
-                  <Plus className="h-4 w-4" />
+                <Button type="submit" size="sm" className="h-8 text-xs">
+                  <Plus className="h-3.5 w-3.5" />
                   <span>Lưu launcher</span>
                 </Button>
               </div>
@@ -202,20 +225,26 @@ export function SettingsPage(): JSX.Element {
           <TabsContent value="categories" className="space-y-4">
             <form
               onSubmit={(e) => void handleAddCategory(e)}
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-4"
+              className="flex flex-wrap items-center gap-2.5 rounded-lg border border-border bg-card p-4"
             >
-              <select
-                aria-label="Nhóm danh mục"
-                value={catGroup}
-                onChange={(e) => setCatGroup(e.target.value as CategoryGroup)}
-                className="h-9 rounded-md border border-input bg-background px-2.5 text-sm"
-              >
-                {(Object.keys(GROUP_LABELS) as CategoryGroup[]).map((g) => (
-                  <option key={g} value={g}>
-                    {GROUP_LABELS[g]}
-                  </option>
-                ))}
-              </select>
+              <div className="w-[150px]">
+                <Select
+                  value={catGroup}
+                  onValueChange={(v) => setCatGroup(v as CategoryGroup)}
+                >
+                  <SelectTrigger aria-label="Chọn nhóm danh mục">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(GROUP_LABELS) as CategoryGroup[]).map((g) => (
+                      <SelectItem key={g} value={g}>
+                        {GROUP_LABELS[g]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <Input
                 required
                 placeholder="Tên giá trị mới..."
@@ -223,15 +252,24 @@ export function SettingsPage(): JSX.Element {
                 onChange={(e) => setCatName(e.target.value)}
                 className="max-w-xs"
               />
-              <input
-                type="color"
-                aria-label="Chọn màu danh mục"
-                value={catColor}
-                onChange={(e) => setCatColor(e.target.value)}
-                className="h-9 w-11 cursor-pointer rounded-md border border-input bg-background p-1"
-              />
-              <Button type="submit" size="sm">
-                <Plus className="h-4 w-4" />
+
+              <div className="flex items-center gap-1">
+                {COLOR_SWATCHES.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    aria-label={`Chọn màu ${hex}`}
+                    onClick={() => setCatColor(hex)}
+                    className={`h-6 w-6 rounded-full border-2 transition-transform ${
+                      catColor === hex ? 'scale-110 border-foreground' : 'border-transparent'
+                    }`}
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+              </div>
+
+              <Button type="submit" size="sm" className="h-8 text-xs">
+                <Plus className="h-3.5 w-3.5" />
                 <span>Thêm</span>
               </Button>
             </form>
@@ -239,23 +277,23 @@ export function SettingsPage(): JSX.Element {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {(Object.keys(GROUP_LABELS) as CategoryGroup[]).map((group) => (
                 <div key={group} className="rounded-lg border border-border bg-card p-4">
-                  <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 className="mb-2.5 text-xs font-semibold text-muted-foreground">
                     {GROUP_LABELS[group]}
                   </h3>
-                  <div className="space-y-1.5">
+                  <div className="divide-y divide-border/60">
                     {categories
                       .filter((c) => c.group === group)
                       .map((item) => (
                         <div
                           key={item.id}
-                          className="flex items-center justify-between rounded-md border border-border/60 px-2.5 py-1.5 text-sm"
+                          className="flex items-center justify-between py-1.5 text-sm"
                         >
                           <div className="flex items-center gap-2">
                             <span
                               className="h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: item.color }}
                             />
-                            <span>{item.name}</span>
+                            <span className="text-xs font-medium">{item.name}</span>
                           </div>
                           <Button
                             variant="ghost"
@@ -290,6 +328,7 @@ export function SettingsPage(): JSX.Element {
                   max={50}
                   value={wipLimit}
                   onChange={(e) => setWipLimit(e.target.value)}
+                  className="font-mono text-xs"
                 />
               </div>
 
@@ -304,26 +343,28 @@ export function SettingsPage(): JSX.Element {
                   max={365}
                   value={staleDays}
                   onChange={(e) => setStaleDays(e.target.value)}
+                  className="font-mono text-xs"
                 />
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="set-theme" className="text-xs font-medium text-foreground">
-                  Giao diện
-                </label>
-                <select
-                  id="set-theme"
+                <span className="text-xs font-medium text-foreground">Giao diện</span>
+                <Select
                   value={theme}
-                  onChange={(e) => setTheme(e.target.value as SettingMap['theme'])}
-                  className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm"
+                  onValueChange={(v) => setTheme(v as SettingMap['theme'])}
                 >
-                  <option value="system">Theo hệ thống</option>
-                  <option value="light">Sáng</option>
-                  <option value="dark">Tối</option>
-                </select>
+                  <SelectTrigger aria-label="Chọn giao diện Sáng hoặc Tối">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="system">Theo hệ thống</SelectItem>
+                    <SelectItem value="light">Sáng</SelectItem>
+                    <SelectItem value="dark">Tối</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
-              <Button type="submit" size="sm">
+              <Button type="submit" size="sm" className="h-8 text-xs">
                 Lưu cài đặt
               </Button>
             </form>
@@ -333,4 +374,3 @@ export function SettingsPage(): JSX.Element {
     </div>
   );
 }
-
