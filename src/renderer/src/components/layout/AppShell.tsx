@@ -4,11 +4,14 @@ import {
   FolderKanban,
   LayoutDashboard,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Search,
   Settings,
   Sun
 } from 'lucide-react';
+import { ProjectHubLogo } from '@renderer/components/common/ProjectHubLogo';
 import { Button } from '@renderer/components/ui/button';
 import { cn } from '@renderer/lib/utils';
 import { useProjectStore } from '@renderer/stores/use-project-store';
@@ -26,7 +29,9 @@ const NAV_ITEMS: { id: NavPage; label: string; icon: typeof LayoutDashboard }[] 
 
 export function AppShell({ children }: AppShellProps): JSX.Element {
   const activePage = useUiStore((s) => s.activePage);
+  const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
   const setActivePage = useUiStore((s) => s.setActivePage);
+  const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   const setCreateDialogOpen = useUiStore((s) => s.setCreateDialogOpen);
   const setImportDialogOpen = useUiStore((s) => s.setImportDialogOpen);
 
@@ -50,27 +55,73 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
-      {/* Signature Espresso Architectural Navigation Rail */}
+      {/* Collapsible Espresso Sidebar */}
       <aside
         aria-label="Điều hướng chính"
-        className="flex w-[72px] shrink-0 flex-col items-center justify-between border-r border-rail-border bg-rail py-3.5 text-rail-foreground"
+        className={cn(
+          'flex shrink-0 flex-col justify-between border-r border-rail-border bg-rail text-rail-foreground transition-[width] duration-200',
+          sidebarCollapsed ? 'w-[68px]' : 'w-[228px]'
+        )}
       >
-        <div className="flex flex-col items-center gap-5">
-          {/* Terracotta Studio Monogram */}
-          <button
-            type="button"
-            title="ProjectHub Studio"
-            onClick={() => setActivePage('dashboard')}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary font-mono text-sm font-bold tracking-tight text-primary-foreground shadow-md transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        <div>
+          {/* Brand Header + Collapse Toggle */}
+          <div
+            className={cn(
+              'flex h-14 items-center border-b border-rail-border px-3',
+              sidebarCollapsed ? 'justify-center' : 'justify-between'
+            )}
           >
-            PH
-          </button>
+            {!sidebarCollapsed ? (
+              <button
+                type="button"
+                onClick={() => setActivePage('dashboard')}
+                className="flex items-center gap-2.5 overflow-hidden text-left focus-visible:outline-none"
+              >
+                <ProjectHubLogo className="h-8 w-8" />
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold tracking-tight text-rail-foreground">
+                    ProjectHub
+                  </div>
+                  <div className="truncate text-[10px] text-rail-muted">Quản lý dự án cá nhân</div>
+                </div>
+              </button>
+            ) : (
+              <button
+                type="button"
+                title="Mở rộng thanh bên"
+                aria-label="Mở rộng thanh bên"
+                onClick={toggleSidebar}
+                className="rounded-xl transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <ProjectHubLogo className="h-8 w-8" />
+              </button>
+            )}
 
-          {/* Vertical Icon Nav */}
-          <nav className="flex flex-col items-center gap-2">
+            {!sidebarCollapsed ? (
+              <button
+                type="button"
+                aria-label="Thu gọn thanh bên"
+                title="Thu gọn thanh bên"
+                onClick={toggleSidebar}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            ) : null}
+          </div>
+
+          {/* Primary Navigation — single-line horizontal rows when expanded, clean icons when collapsed */}
+          <nav className="space-y-1 p-2.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activePage === item.id;
+              const countBadge =
+                item.id === 'dashboard' && summary
+                  ? `${summary.activeCount}/${summary.wipLimit}`
+                  : item.id === 'projects' && summary
+                    ? String(summary.total)
+                    : null;
+
               return (
                 <button
                   key={item.id}
@@ -79,65 +130,93 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                   title={item.label}
                   onClick={() => setActivePage(item.id)}
                   className={cn(
-                    'group relative flex h-11 w-11 flex-col items-center justify-center rounded-xl transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    'flex w-full items-center rounded-xl text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    sidebarCollapsed ? 'h-10 justify-center px-0' : 'h-10 justify-between px-3',
                     active
                       ? 'bg-primary text-primary-foreground shadow-sm'
                       : 'text-rail-muted hover:bg-white/10 hover:text-rail-foreground'
                   )}
                 >
-                  <Icon className="h-[18px] w-[18px]" />
-                  <span className="mt-0.5 text-[9px] font-medium leading-none">{item.label}</span>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <Icon className="h-[18px] w-[18px] shrink-0" />
+                    {!sidebarCollapsed ? (
+                      <span className="whitespace-nowrap">{item.label}</span>
+                    ) : null}
+                  </span>
+
+                  {!sidebarCollapsed && countBadge ? (
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums',
+                        active
+                          ? 'bg-primary-foreground/20 text-primary-foreground'
+                          : 'bg-white/10 text-rail-foreground'
+                      )}
+                    >
+                      {countBadge}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
           </nav>
         </div>
 
-        {/* Bottom Utility Dock */}
-        <div className="flex flex-col items-center gap-2">
-          {summary ? (
+        {/* Bottom Controls */}
+        <div className="space-y-1 border-t border-rail-border p-2.5">
+          {sidebarCollapsed ? (
             <button
               type="button"
-              title={`Giới hạn WIP: ${summary.activeCount}/${summary.wipLimit} dự án đang làm`}
-              onClick={() => setActivePage('dashboard')}
-              className={cn(
-                'flex h-8 w-11 items-center justify-center rounded-lg border font-mono text-[11px] font-semibold tabular-nums transition-colors',
-                summary.wipExceeded
-                  ? 'border-destructive/60 bg-destructive/20 text-red-300'
-                  : 'border-rail-border bg-white/5 text-teal'
-              )}
+              aria-label="Mở rộng thanh bên"
+              title="Mở rộng thanh bên"
+              onClick={toggleSidebar}
+              className="flex h-9 w-full items-center justify-center rounded-xl text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground"
             >
-              {summary.activeCount}/{summary.wipLimit}
+              <PanelLeftOpen className="h-4 w-4" />
             </button>
           ) : null}
 
           <button
             type="button"
-            aria-label="Import từ Excel"
-            title="Import từ file Excel (.xlsx)"
+            aria-label="Nhập từ Excel"
+            title="Nhập danh sách dự án từ Excel"
             onClick={() => setImportDialogOpen(true)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={cn(
+              'flex h-9 w-full items-center rounded-xl text-xs font-medium text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground',
+              sidebarCollapsed ? 'justify-center px-0' : 'gap-2.5 px-3'
+            )}
           >
-            <FileSpreadsheet className="h-[18px] w-[18px]" />
+            <FileSpreadsheet className="h-4 w-4 shrink-0 text-teal" />
+            {!sidebarCollapsed ? <span className="whitespace-nowrap">Nhập từ Excel</span> : null}
           </button>
 
           <button
             type="button"
-            aria-label="Đổi chế độ sáng tối"
-            title={isDark ? 'Chuyển sang Warm Light' : 'Chuyển sang Obsidian Dark'}
+            aria-label="Đổi giao diện sáng tối"
+            title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
             onClick={() => void handleToggleTheme()}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-rail-muted transition-colors hover:bg-white/10 hover:text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={cn(
+              'flex h-9 w-full items-center rounded-xl text-xs font-medium text-rail-muted transition-colors hover:bg-white/10 hover:text-rail-foreground',
+              sidebarCollapsed ? 'justify-center px-0' : 'gap-2.5 px-3'
+            )}
           >
-            {isDark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+            {isDark ? (
+              <Sun className="h-4 w-4 shrink-0 text-warning" />
+            ) : (
+              <Moon className="h-4 w-4 shrink-0 text-warning" />
+            )}
+            {!sidebarCollapsed ? (
+              <span className="whitespace-nowrap">{isDark ? 'Giao diện Sáng' : 'Giao diện Tối'}</span>
+            ) : null}
           </button>
         </div>
       </aside>
 
-      {/* Main Studio Workspace */}
+      {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
-        {/* Top Command Dock */}
-        <div className="flex h-13 shrink-0 items-center justify-between gap-4 border-b border-border bg-card/80 px-6 py-2.5">
-          <div className="relative flex max-w-md flex-1 items-center">
+        {/* Balanced Top Workspace Bar (no awkward empty gap) */}
+        <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-6">
+          <div className="relative flex max-w-xl flex-1 items-center">
             <Search className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
@@ -148,13 +227,34 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                   setActivePage('projects');
                 }
               }}
-              placeholder="Tìm nhanh dự án, mã PRJ, tech stack hoặc bước tiếp theo..."
-              aria-label="Tìm nhanh toàn cục"
+              placeholder="Tìm dự án theo tên, mã số, công nghệ hoặc bước tiếp theo..."
+              aria-label="Tìm nhanh dự án"
               className="h-9 w-full rounded-full border border-border bg-background pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2.5">
+            {summary ? (
+              <span
+                className={cn(
+                  'hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium lg:inline-flex',
+                  summary.wipExceeded
+                    ? 'border-destructive/30 bg-destructive/10 text-destructive'
+                    : 'border-teal/30 bg-teal/10 text-teal'
+                )}
+              >
+                <span
+                  className={cn(
+                    'h-1.5 w-1.5 rounded-full',
+                    summary.wipExceeded ? 'bg-destructive' : 'bg-teal'
+                  )}
+                />
+                <span>
+                  Đang làm {summary.activeCount}/{summary.wipLimit}
+                </span>
+              </span>
+            ) : null}
+
             <Button
               type="button"
               variant="outline"
@@ -163,8 +263,9 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
               onClick={() => setImportDialogOpen(true)}
             >
               <FileSpreadsheet className="h-3.5 w-3.5 text-teal" />
-              <span>Import Excel</span>
+              <span>Nhập Excel</span>
             </Button>
+
             <Button
               type="button"
               size="sm"
@@ -173,9 +274,6 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Dự án mới</span>
-              <kbd className="ml-1 rounded-full bg-primary-foreground/20 px-1.5 py-0.5 font-mono text-[10px]">
-                Ctrl N
-              </kbd>
             </Button>
           </div>
         </div>

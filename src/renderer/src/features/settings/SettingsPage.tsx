@@ -127,15 +127,15 @@ export function SettingsPage(): JSX.Element {
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         title="Cài đặt"
-        description="Cấu hình launcher mở dự án, danh mục động, giới hạn WIP và giao diện."
+        description="Thiết lập ứng dụng mở dự án, danh mục phân loại, giới hạn làm song song và giao diện."
       />
 
       <main className="flex-1 overflow-y-auto p-6">
         <Tabs defaultValue="launchers" className="max-w-4xl">
           <TabsList>
-            <TabsTrigger value="launchers">Launcher ({launchers.length})</TabsTrigger>
+            <TabsTrigger value="launchers">Ứng dụng mở ({launchers.length})</TabsTrigger>
             <TabsTrigger value="categories">Danh mục ({categories.length})</TabsTrigger>
-            <TabsTrigger value="general">Chung</TabsTrigger>
+            <TabsTrigger value="general">Cài đặt chung</TabsTrigger>
           </TabsList>
 
           <TabsContent value="launchers" className="space-y-4">
@@ -159,7 +159,7 @@ export function SettingsPage(): JSX.Element {
                       )}
                     </div>
                     <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
-                      {launcher.exePath} · args: {launcher.argsTemplate}
+                      {launcher.exePath}
                     </p>
                   </div>
                   <Button
@@ -179,18 +179,18 @@ export function SettingsPage(): JSX.Element {
               onSubmit={(e) => void handleAddLauncher(e)}
               className="space-y-3 rounded-lg border border-border bg-card p-4"
             >
-              <h3 className="text-sm font-semibold">Thêm launcher mới</h3>
+              <h3 className="text-sm font-semibold">Thêm ứng dụng mở dự án</h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Input
                   required
-                  placeholder="Tên (VD: IntelliJ IDEA)"
+                  placeholder="Tên ứng dụng (VD: VS Code, IntelliJ)"
                   value={launcherName}
                   onChange={(e) => setLauncherName(e.target.value)}
                 />
                 <div className="flex gap-1.5 sm:col-span-2">
                   <Input
                     required
-                    placeholder="Đường dẫn file .exe"
+                    placeholder="Chọn file chương trình trên máy"
                     value={launcherExe}
                     onChange={(e) => setLauncherExe(e.target.value)}
                     className="font-mono text-xs"
@@ -209,14 +209,14 @@ export function SettingsPage(): JSX.Element {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <Input
-                  placeholder="Tham số (mặc định {path})"
+                  placeholder="Tham số mở thư mục (mặc định {path})"
                   value={launcherArgs}
                   onChange={(e) => setLauncherArgs(e.target.value)}
                   className="max-w-xs font-mono text-xs"
                 />
                 <Button type="submit" size="sm" className="h-8 text-xs">
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Lưu launcher</span>
+                  <span>Lưu ứng dụng</span>
                 </Button>
               </div>
             </form>
@@ -319,7 +319,7 @@ export function SettingsPage(): JSX.Element {
             >
               <div className="space-y-1">
                 <label htmlFor="set-wip" className="text-xs font-medium text-foreground">
-                  Giới hạn dự án Đang làm cùng lúc (WIP limit)
+                  Số dự án làm cùng lúc tối đa (khuyến nghị)
                 </label>
                 <Input
                   id="set-wip"

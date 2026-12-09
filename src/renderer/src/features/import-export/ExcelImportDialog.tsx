@@ -69,10 +69,10 @@ export function ExcelImportDialog({ open, onOpenChange }: ExcelImportDialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Import từ Excel (quan_ly_du_an.xlsx)</DialogTitle>
+          <DialogTitle>Nhập danh sách dự án từ Excel</DialogTitle>
           <DialogDescription>
-            Đọc sheet Dự án và tự ánh xạ sang SQLite trong 1 transaction an toàn, tự bỏ qua mã đã tồn
-            tại.
+            Chọn file Excel theo dõi dự án của bạn. Hệ thống sẽ kiểm tra trước và tự động bỏ qua các
+            dự án đã có sẵn.
           </DialogDescription>
         </DialogHeader>
 
@@ -123,7 +123,7 @@ export function ExcelImportDialog({ open, onOpenChange }: ExcelImportDialogProps
               disabled={busy || !preview || preview.validRows === 0}
               onClick={() => void handleConfirmImport()}
             >
-              {busy ? 'Đang xử lý...' : `Import ${preview?.validRows ?? 0} dự án`}
+              {busy ? 'Đang xử lý...' : `Nhập ${preview?.validRows ?? 0} dự án`}
             </Button>
           </div>
         </div>

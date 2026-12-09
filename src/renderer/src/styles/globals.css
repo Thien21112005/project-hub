@@ -117,3 +117,19 @@
 .bg-sidebar {
   background-color: hsl(var(--muted) / 0.55);
 }
+
+.bg-rail {
+  background-color: hsl(var(--rail));
+}
+
+.text-rail-foreground {
+  color: hsl(var(--rail-foreground));
+}
+
+.text-rail-muted {
+  color: hsl(var(--rail-muted));
+}
+
+.border-rail-border {
+  border-color: hsl(var(--rail-border));
+}

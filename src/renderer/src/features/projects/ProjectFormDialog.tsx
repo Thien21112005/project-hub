@@ -132,7 +132,7 @@ export function ProjectFormDialog({
       }
 
       if (res.data.wipExceeded) {
-        toast.warning('Đã lưu dự án, nhưng số dự án Đang làm đang vượt giới hạn WIP.');
+        toast.warning('Đã lưu dự án, nhưng bạn đang làm vượt số dự án song song khuyến nghị.');
       } else {
         toast.success(
           editingProject
@@ -169,7 +169,7 @@ export function ProjectFormDialog({
             {editingProject ? `Chỉnh sửa ${editingProject.code}` : 'Tạo dự án mới'}
           </DialogTitle>
           <DialogDescription>
-            Nhập tên dự án và bước tiếp theo để lưu nhanh (Ctrl+Enter).
+            Nhập tên dự án và việc cần làm tiếp theo để bắt đầu nhanh.
           </DialogDescription>
         </DialogHeader>
 
@@ -316,7 +316,7 @@ export function ProjectFormDialog({
 
               <div className="space-y-1">
                 <label htmlFor="prj-deadline" className="text-xs font-medium text-muted-foreground">
-                  Deadline
+                  Hạn hoàn thành
                 </label>
                 <Input
                   id="prj-deadline"
@@ -329,7 +329,7 @@ export function ProjectFormDialog({
 
               <div className="space-y-1">
                 <label htmlFor="prj-tech" className="text-xs font-medium text-muted-foreground">
-                  Tech stack (dấu phẩy)
+                  Công nghệ sử dụng
                 </label>
                 <Input
                   id="prj-tech"
@@ -343,7 +343,7 @@ export function ProjectFormDialog({
 
             <div className="space-y-1">
               <label htmlFor="prj-repo" className="text-xs font-medium text-muted-foreground">
-                Link Repo (GitHub / GitLab)
+                Liên kết dự án (GitHub / GitLab)
               </label>
               <Input
                 id="prj-repo"
