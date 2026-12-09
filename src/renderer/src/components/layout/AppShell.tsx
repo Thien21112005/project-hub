@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import {
+  AlertCircle,
   FileSpreadsheet,
   FolderKanban,
   LayoutDashboard,
@@ -10,7 +11,8 @@ import {
   Plus,
   Search,
   Settings,
-  Sun
+  Sun,
+  X
 } from 'lucide-react';
 import { ProjectHubLogo } from '@renderer/components/common/ProjectHubLogo';
 import { Button } from '@renderer/components/ui/button';
@@ -235,9 +237,9 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
 
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
-        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5 sm:px-6">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-5 sm:px-6">
           <div className="relative flex min-w-0 max-w-xl flex-1 items-center">
-            <Search className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={filter.search ?? ''}
@@ -249,47 +251,49 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
               }}
               placeholder="Tìm dự án theo tên, mã số, công nghệ hoặc bước tiếp theo..."
               aria-label="Tìm nhanh dự án"
-              className="h-9 w-full rounded-full border border-border bg-background pl-9 pr-4 text-xs text-foreground placeholder:text-muted-foreground transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="h-8 w-full rounded-lg border border-input bg-background pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground transition-colors hover:border-muted-foreground/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
+            {filter.search ? (
+              <button
+                type="button"
+                aria-label="Xóa từ khóa tìm kiếm"
+                onClick={() => setFilter({ search: undefined })}
+                className="absolute right-2 flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            ) : null}
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {summary ? (
-              <span
-                className={cn(
-                  'hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium tabular-nums xl:inline-flex',
-                  summary.wipExceeded
-                    ? 'border-destructive/30 bg-destructive/10 text-destructive'
-                    : 'border-teal/30 bg-teal/10 text-teal'
-                )}
+            {summary?.wipExceeded ? (
+              <button
+                type="button"
+                onClick={() => setActivePage('dashboard')}
+                className="hidden items-center gap-1.5 rounded-lg bg-destructive px-2.5 py-1.5 text-xs font-semibold tabular-nums text-destructive-foreground shadow-sm transition-opacity hover:opacity-90 lg:inline-flex"
               >
-                <span
-                  className={cn(
-                    'h-1.5 w-1.5 rounded-full',
-                    summary.wipExceeded ? 'bg-destructive' : 'bg-teal'
-                  )}
-                />
+                <AlertCircle className="h-3.5 w-3.5" />
                 <span>
-                  Đang làm {summary.activeCount}/{summary.wipLimit}
+                  Vượt giới hạn ({summary.activeCount}/{summary.wipLimit})
                 </span>
-              </span>
+              </button>
             ) : null}
 
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 rounded-full px-3 text-xs"
+              className="h-8 rounded-lg px-3 text-xs"
               onClick={() => setImportDialogOpen(true)}
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-teal" />
+              <FileSpreadsheet className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="hidden sm:inline">Nhập Excel</span>
             </Button>
 
             <Button
               type="button"
               size="sm"
-              className="h-8 rounded-full px-3.5 text-xs"
+              className="h-8 rounded-lg px-3.5 text-xs font-semibold"
               onClick={() => setCreateDialogOpen(true)}
             >
               <Plus className="h-3.5 w-3.5" />
