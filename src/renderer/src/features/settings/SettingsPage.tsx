@@ -130,8 +130,8 @@ export function SettingsPage(): JSX.Element {
         description="Thiết lập ứng dụng mở dự án, danh mục phân loại, giới hạn làm song song và giao diện."
       />
 
-      <main className="flex-1 overflow-y-auto p-6">
-        <Tabs defaultValue="launchers" className="max-w-4xl">
+      <main className="flex-1 overflow-y-auto px-6 pb-6 pt-2">
+        <Tabs defaultValue="launchers" className="w-full">
           <TabsList>
             <TabsTrigger value="launchers">Ứng dụng mở ({launchers.length})</TabsTrigger>
             <TabsTrigger value="categories">Danh mục ({categories.length})</TabsTrigger>
@@ -250,7 +250,7 @@ export function SettingsPage(): JSX.Element {
                 placeholder="Tên giá trị mới..."
                 value={catName}
                 onChange={(e) => setCatName(e.target.value)}
-                className="max-w-xs"
+                className="min-w-[200px] flex-1"
               />
 
               <div className="flex items-center gap-1">
@@ -274,7 +274,7 @@ export function SettingsPage(): JSX.Element {
               </Button>
             </form>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
               {(Object.keys(GROUP_LABELS) as CategoryGroup[]).map((group) => (
                 <div key={group} className="rounded-lg border border-border bg-card p-4">
                   <h3 className="mb-2.5 text-xs font-semibold text-muted-foreground">
@@ -315,7 +315,7 @@ export function SettingsPage(): JSX.Element {
           <TabsContent value="general">
             <form
               onSubmit={(e) => void handleSaveGeneral(e)}
-              className="max-w-md space-y-4 rounded-lg border border-border bg-card p-5"
+              className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-5"
             >
               <div className="space-y-1">
                 <label htmlFor="set-wip" className="text-xs font-medium text-foreground">

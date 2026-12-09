@@ -84,8 +84,13 @@
 
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'zero' 0;
+    font-variant-numeric: tabular-nums;
     caret-color: hsl(var(--primary));
+  }
+
+  .font-mono {
+    font-feature-settings: 'zero' 0;
   }
 
   ::selection {

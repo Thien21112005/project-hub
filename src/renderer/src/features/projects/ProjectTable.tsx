@@ -34,7 +34,9 @@ export function ProjectTable({
         accessorKey: 'code',
         header: 'Mã',
         cell: ({ row }) => (
-          <span className="font-mono text-xs text-muted-foreground">{row.original.code}</span>
+          <span className="text-xs font-medium tabular-nums text-muted-foreground">
+            {row.original.code}
+          </span>
         )
       },
       {
@@ -111,7 +113,7 @@ export function ProjectTable({
                 style={{ width: `${row.original.progress}%` }}
               />
             </div>
-            <span className="w-8 text-right font-mono text-xs font-medium tabular-nums text-teal">
+            <span className="w-8 text-right text-xs font-semibold tabular-nums text-teal">
               {row.original.progress}%
             </span>
           </div>
@@ -135,7 +137,7 @@ export function ProjectTable({
         accessorKey: 'updatedAt',
         header: 'Cập nhật',
         cell: ({ row }) => (
-          <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+          <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
             {formatRelativeDate(row.original.updatedAt)}
           </span>
         )

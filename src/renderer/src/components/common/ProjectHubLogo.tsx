@@ -79,3 +79,4 @@ export function ProjectHubLogo({ className }: ProjectHubLogoProps): JSX.Element 
     </svg>
   );
 }
+
