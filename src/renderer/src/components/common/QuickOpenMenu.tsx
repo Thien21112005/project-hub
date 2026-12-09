@@ -102,15 +102,15 @@ export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps):
             className="inline-flex h-7 items-center gap-1 px-2.5 text-xs font-medium text-plum transition-colors hover:bg-plum/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
             <Terminal className="h-3.5 w-3.5" />
-            {!compact ? <span>IDE</span> : null}
+            {!compact ? <span>Mở bằng</span> : null}
             <ChevronDown className="h-3 w-3 opacity-70" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Mở bằng công cụ</DropdownMenuLabel>
+          <DropdownMenuLabel>Mở bằng ứng dụng</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {launchers.length === 0 ? (
-            <DropdownMenuItem disabled>Chưa cấu hình launcher</DropdownMenuItem>
+            <DropdownMenuItem disabled>Chưa thiết lập ứng dụng mở</DropdownMenuItem>
           ) : (
             launchers.map((launcher) => (
               <DropdownMenuItem
@@ -126,7 +126,7 @@ export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps):
                   <span>{launcher.name}</span>
                 </span>
                 {!launcher.pathExists ? (
-                  <span className="text-[10px] text-muted-foreground">Thiếu exe</span>
+                  <span className="text-[10px] text-muted-foreground">Chưa cài</span>
                 ) : null}
               </DropdownMenuItem>
             ))

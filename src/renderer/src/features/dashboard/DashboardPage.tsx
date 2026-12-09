@@ -45,8 +45,8 @@ export function DashboardPage(): JSX.Element {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
-        title="Bàn làm việc"
-        description="Tập trung đúng giới hạn WIP, nhìn rõ bước tiếp theo và mở IDE trong 1 click."
+        title="Tổng quan"
+        description="Nắm rõ các dự án đang thực hiện, bước tiếp theo và nhắc nhở quan trọng."
       />
 
       <main className="flex-1 space-y-5 overflow-y-auto px-6 pb-6 pt-2">
@@ -58,8 +58,8 @@ export function DashboardPage(): JSX.Element {
             <div className="flex items-center gap-2.5">
               <AlertOctagon className="h-4 w-4 shrink-0" />
               <span>
-                Đang làm <strong>{summary.activeCount}</strong> dự án — vượt ngưỡng WIP{' '}
-                <strong>{summary.wipLimit}</strong>. Nên tạm dừng hoặc chốt bớt để giữ tốc độ.
+                Bạn đang làm song song <strong>{summary.activeCount}</strong> dự án — vượt mức khuyến nghị{' '}
+                <strong>{summary.wipLimit}</strong> dự án cùng lúc. Nên tạm dừng hoặc hoàn tất bớt để giữ tập trung.
               </span>
             </div>
             <Button
@@ -85,9 +85,9 @@ export function DashboardPage(): JSX.Element {
             className="flex flex-col justify-between rounded-xl border border-rail-border bg-rail p-4 text-left text-rail-foreground transition-transform hover:scale-[1.005] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:col-span-4"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-rail-muted">Nhịp WIP đang làm</span>
+              <span className="text-xs font-medium text-rail-muted">Đang làm song song</span>
               <span className="rounded-full bg-primary/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
-                TB {summary?.avgActiveProgress ?? 0}%
+                Tiến độ TB {summary?.avgActiveProgress ?? 0}%
               </span>
             </div>
 
@@ -196,7 +196,7 @@ export function DashboardPage(): JSX.Element {
               <EmptyState
                 icon={<FolderKanban className="h-5 w-5 text-primary" />}
                 title="Chưa có dự án nào đang làm"
-                description="Tạo dự án mới hoặc import từ file Excel quan_ly_du_an.xlsx để theo dõi bước tiếp theo."
+                description="Tạo dự án đầu tiên hoặc nhập danh sách có sẵn từ file Excel để bắt đầu theo dõi."
                 action={
                   <>
                     <Button size="sm" className="rounded-full" onClick={() => setCreateDialogOpen(true)}>
@@ -210,7 +210,7 @@ export function DashboardPage(): JSX.Element {
                       onClick={() => setImportDialogOpen(true)}
                     >
                       <FileSpreadsheet className="h-3.5 w-3.5 text-teal" />
-                      <span>Import Excel</span>
+                      <span>Nhập từ Excel</span>
                     </Button>
                   </>
                 }

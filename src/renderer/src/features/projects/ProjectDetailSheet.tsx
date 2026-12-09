@@ -66,7 +66,7 @@ export function ProjectDetailSheet({
     });
     if (res.ok) {
       if (res.data.wipExceeded) {
-        toast.warning('Đã đổi trạng thái, nhưng số dự án Đang làm vượt ngưỡng WIP.');
+        toast.warning('Đã đổi trạng thái, nhưng bạn đang làm vượt số dự án song song khuyến nghị.');
       } else {
         toast.success('Đã cập nhật trạng thái');
       }
@@ -252,11 +252,11 @@ export function ProjectDetailSheet({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Deadline</dt>
+                  <dt className="text-muted-foreground">Hạn hoàn thành</dt>
                   <dd className="mt-0.5 font-mono text-foreground">{project.deadline || '—'}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground">Repo URL</dt>
+                  <dt className="text-muted-foreground">Liên kết dự án</dt>
                   <dd
                     className="mt-0.5 truncate font-mono text-foreground"
                     title={project.repoUrl ?? undefined}
@@ -274,7 +274,7 @@ export function ProjectDetailSheet({
 
               {project.techStack.length > 0 ? (
                 <div className="space-y-1.5">
-                  <h3 className="text-xs font-medium text-muted-foreground">Tech stack</h3>
+                  <h3 className="text-xs font-medium text-muted-foreground">Công nghệ sử dụng</h3>
                   <div className="flex flex-wrap gap-1.5">
                     {project.techStack.map((tech) => (
                       <Badge key={tech} variant="secondary">
@@ -298,7 +298,7 @@ export function ProjectDetailSheet({
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-sidebar/50 px-5 py-3">
               <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => void handleArchive()}>
                 <Archive className="h-3.5 w-3.5" />
-                <span>Lưu trữ (Archive)</span>
+                <span>Lưu trữ</span>
               </Button>
 
               {!confirmDelete ? (
