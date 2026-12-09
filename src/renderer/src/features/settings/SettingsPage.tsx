@@ -7,10 +7,12 @@ import {
   Moon,
   Plus,
   Sun,
+  Terminal,
   Trash2,
   XCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { EmptyState } from '@renderer/components/common/EmptyState';
 import { PageHeader } from '@renderer/components/layout/PageHeader';
 import { Button } from '@renderer/components/ui/button';
 import { Input } from '@renderer/components/ui/input';
@@ -59,6 +61,7 @@ export function SettingsPage(): JSX.Element {
   const [launcherName, setLauncherName] = useState('');
   const [launcherExe, setLauncherExe] = useState('');
   const [launcherArgs, setLauncherArgs] = useState('{path}');
+  const [showFirstLauncherForm, setShowFirstLauncherForm] = useState(false);
 
   // Category form
   const [catGroup, setCatGroup] = useState<CategoryGroup>('type');
@@ -116,6 +119,7 @@ export function SettingsPage(): JSX.Element {
       setLauncherName('');
       setLauncherExe('');
       setLauncherArgs('{path}');
+      setShowFirstLauncherForm(false);
       await refreshAll();
     } else {
       toast.error(res.error.message);
@@ -231,140 +235,292 @@ export function SettingsPage(): JSX.Element {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -14 }}
               transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className="grid grid-cols-1 gap-6 xl:grid-cols-12"
             >
-              {/* Left: Configured Launchers List */}
-              <section className="space-y-3 xl:col-span-7">
-                <h2 className="text-xs font-semibold text-muted-foreground">
-                  Danh sách ứng dụng hiện có
-                </h2>
-                <div className="divide-y divide-border rounded-xl border border-border bg-card">
-                  {launchers.map((launcher) => (
-                    <div
-                      key={launcher.id}
-                      className="group flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-accent/30"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-foreground">
-                            {launcher.name}
-                          </span>
-                          {launcher.pathExists ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-teal/15 px-2 py-0.5 text-[11px] font-semibold text-teal">
-                              <CheckCircle2 className="h-3 w-3" /> Sẵn sàng
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning">
-                              <XCircle className="h-3 w-3" /> Chưa tìm thấy file
-                            </span>
-                          )}
-                        </div>
-                        <p
-                          className="mt-1 truncate text-xs text-muted-foreground"
-                          title={launcher.exePath}
+              <AnimatePresence mode="wait">
+                {launchers.length === 0 && !showFirstLauncherForm ? (
+                  <motion.div
+                    key="launchers-empty"
+                    initial={{ opacity: 0, scale: 0.97, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.97, y: -8 }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="mx-auto max-w-xl py-8"
+                  >
+                    <EmptyState
+                      icon={<Terminal className="h-5 w-5 text-primary" />}
+                      title="Chưa có ứng dụng mở dự án nào"
+                      description="Thêm các công cụ bạn hay dùng (VS Code, Antigravity, IntelliJ, Terminal...) để mở nhanh thư mục dự án chỉ với 1 lần nhấn."
+                      action={
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={() => setShowFirstLauncherForm(true)}
                         >
-                          {launcher.exePath}
+                          <Plus className="h-4 w-4" />
+                          <span>Thêm ứng dụng đầu tiên</span>
+                        </Button>
+                      }
+                    />
+                  </motion.div>
+                ) : launchers.length === 0 && showFirstLauncherForm ? (
+                  <motion.div
+                    key="launchers-first-form"
+                    initial={{ opacity: 0, scale: 0.97, y: 12 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.97, y: -8 }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="mx-auto max-w-xl"
+                  >
+                    <form
+                      onSubmit={(e) => void handleAddLauncher(e)}
+                      className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h2 className="text-sm font-semibold text-foreground">
+                            Thêm ứng dụng mở dự án đầu tiên
+                          </h2>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            Sau khi lưu, danh sách ứng dụng sẽ xuất hiện bên cạnh để bạn quản lý.
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 text-xs"
+                          onClick={() => setShowFirstLauncherForm(false)}
+                        >
+                          Hủy
+                        </Button>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="ln-name" className="text-xs font-medium text-foreground">
+                          Tên hiển thị
+                        </label>
+                        <Input
+                          id="ln-name"
+                          required
+                          autoFocus
+                          placeholder="VD: VS Code, Antigravity, IntelliJ IDEA..."
+                          value={launcherName}
+                          onChange={(e) => setLauncherName(e.target.value)}
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="ln-exe" className="text-xs font-medium text-foreground">
+                          Đường dẫn file chương trình
+                        </label>
+                        <div className="flex gap-2">
+                          <Input
+                            id="ln-exe"
+                            required
+                            placeholder="Chọn file .exe trên máy..."
+                            value={launcherExe}
+                            onChange={(e) => setLauncherExe(e.target.value)}
+                            className="text-xs"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-8 shrink-0"
+                            onClick={() => void handleBrowseExe()}
+                          >
+                            <FolderOpen className="h-3.5 w-3.5" />
+                            <span>Chọn</span>
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="ln-args" className="text-xs font-medium text-foreground">
+                          Tham số mở thư mục (tùy chọn)
+                        </label>
+                        <Input
+                          id="ln-args"
+                          placeholder="Mặc định: {path}"
+                          value={launcherArgs}
+                          onChange={(e) => setLauncherArgs(e.target.value)}
+                          className="text-xs"
+                        />
+                        <p className="text-[11px] text-muted-foreground">
+                          Giữ nguyên <span className="font-semibold text-foreground">{'{path}'}</span>{' '}
+                          để tự động truyền thư mục dự án khi mở.
                         </p>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="flex justify-end gap-2 pt-1">
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-7 px-2.5 text-xs"
-                          onClick={() => void handleRelocateLauncher(launcher)}
+                          className="h-8 text-xs"
+                          onClick={() => setShowFirstLauncherForm(false)}
                         >
-                          <FolderOpen className="h-3.5 w-3.5" />
-                          <span>Đổi đường dẫn</span>
+                          Quay lại
                         </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 opacity-60 transition-opacity group-hover:opacity-100"
-                          aria-label={`Xóa ứng dụng ${launcher.name}`}
-                          onClick={() => void handleRemoveLauncher(launcher.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                        <Button type="submit" size="sm" className="h-8 text-xs">
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Lưu ứng dụng</span>
                         </Button>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
+                    </form>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="launchers-split"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="grid grid-cols-1 gap-6 xl:grid-cols-12"
+                  >
+                    {/* Left: Configured Launchers List */}
+                    <section className="space-y-3 xl:col-span-7">
+                      <h2 className="text-xs font-semibold text-muted-foreground">
+                        Danh sách ứng dụng hiện có ({launchers.length})
+                      </h2>
+                      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                        <AnimatePresence initial={false}>
+                          {launchers.map((launcher) => (
+                            <motion.div
+                              key={launcher.id}
+                              layout
+                              initial={{ opacity: 0, y: -8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, x: -20, height: 0 }}
+                              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                              className="group flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-accent/30"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-semibold text-foreground">
+                                    {launcher.name}
+                                  </span>
+                                  {launcher.pathExists ? (
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-teal/15 px-2 py-0.5 text-[11px] font-semibold text-teal">
+                                      <CheckCircle2 className="h-3 w-3" /> Sẵn sàng
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 rounded-md bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning">
+                                      <XCircle className="h-3 w-3" /> Chưa tìm thấy file
+                                    </span>
+                                  )}
+                                </div>
+                                <p
+                                  className="mt-1 truncate text-xs text-muted-foreground"
+                                  title={launcher.exePath}
+                                >
+                                  {launcher.exePath}
+                                </p>
+                              </div>
 
-              {/* Right: Add Launcher Form */}
-              <section className="space-y-3 xl:col-span-5">
-                <h2 className="text-xs font-semibold text-muted-foreground">
-                  Thêm ứng dụng mở dự án mới
-                </h2>
-                <form
-                  onSubmit={(e) => void handleAddLauncher(e)}
-                  className="space-y-4 rounded-xl border border-border bg-card p-5"
-                >
-                  <div className="space-y-1.5">
-                    <label htmlFor="ln-name" className="text-xs font-medium text-foreground">
-                      Tên hiển thị
-                    </label>
-                    <Input
-                      id="ln-name"
-                      required
-                      placeholder="VD: IntelliJ IDEA, Cursor, WebStorm..."
-                      value={launcherName}
-                      onChange={(e) => setLauncherName(e.target.value)}
-                    />
-                  </div>
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-7 px-2.5 text-xs"
+                                  onClick={() => void handleRelocateLauncher(launcher)}
+                                >
+                                  <FolderOpen className="h-3.5 w-3.5" />
+                                  <span>Đổi đường dẫn</span>
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 opacity-60 transition-opacity group-hover:opacity-100"
+                                  aria-label={`Xóa ứng dụng ${launcher.name}`}
+                                  onClick={() => void handleRemoveLauncher(launcher.id)}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                                </Button>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </AnimatePresence>
+                      </div>
+                    </section>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="ln-exe" className="text-xs font-medium text-foreground">
-                      Đường dẫn file chương trình
-                    </label>
-                    <div className="flex gap-2">
-                      <Input
-                        id="ln-exe"
-                        required
-                        placeholder="Chọn file .exe trên máy..."
-                        value={launcherExe}
-                        onChange={(e) => setLauncherExe(e.target.value)}
-                        className="text-xs"
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-8 shrink-0"
-                        onClick={() => void handleBrowseExe()}
+                    {/* Right: Add More Launcher Form */}
+                    <section className="space-y-3 xl:col-span-5">
+                      <h2 className="text-xs font-semibold text-muted-foreground">
+                        Thêm ứng dụng mở dự án mới
+                      </h2>
+                      <form
+                        onSubmit={(e) => void handleAddLauncher(e)}
+                        className="space-y-4 rounded-xl border border-border bg-card p-5"
                       >
-                        <FolderOpen className="h-3.5 w-3.5" />
-                        <span>Chọn</span>
-                      </Button>
-                    </div>
-                  </div>
+                        <div className="space-y-1.5">
+                          <label htmlFor="ln-name" className="text-xs font-medium text-foreground">
+                            Tên hiển thị
+                          </label>
+                          <Input
+                            id="ln-name"
+                            required
+                            placeholder="VD: IntelliJ IDEA, Cursor, WebStorm..."
+                            value={launcherName}
+                            onChange={(e) => setLauncherName(e.target.value)}
+                          />
+                        </div>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="ln-args" className="text-xs font-medium text-foreground">
-                      Tham số mở thư mục (tùy chọn)
-                    </label>
-                    <Input
-                      id="ln-args"
-                      placeholder="Mặc định: {path}"
-                      value={launcherArgs}
-                      onChange={(e) => setLauncherArgs(e.target.value)}
-                      className="text-xs"
-                    />
-                    <p className="text-[11px] text-muted-foreground">
-                      Giữ nguyên <span className="font-semibold text-foreground">{'{path}'}</span>{' '}
-                      để tự động truyền thư mục dự án khi mở.
-                    </p>
-                  </div>
+                        <div className="space-y-1.5">
+                          <label htmlFor="ln-exe" className="text-xs font-medium text-foreground">
+                            Đường dẫn file chương trình
+                          </label>
+                          <div className="flex gap-2">
+                            <Input
+                              id="ln-exe"
+                              required
+                              placeholder="Chọn file .exe trên máy..."
+                              value={launcherExe}
+                              onChange={(e) => setLauncherExe(e.target.value)}
+                              className="text-xs"
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="h-8 shrink-0"
+                              onClick={() => void handleBrowseExe()}
+                            >
+                              <FolderOpen className="h-3.5 w-3.5" />
+                              <span>Chọn</span>
+                            </Button>
+                          </div>
+                        </div>
 
-                  <Button type="submit" size="sm" className="h-8 w-full text-xs sm:w-auto">
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Lưu ứng dụng</span>
-                  </Button>
-                </form>
-              </section>
+                        <div className="space-y-1.5">
+                          <label htmlFor="ln-args" className="text-xs font-medium text-foreground">
+                            Tham số mở thư mục (tùy chọn)
+                          </label>
+                          <Input
+                            id="ln-args"
+                            placeholder="Mặc định: {path}"
+                            value={launcherArgs}
+                            onChange={(e) => setLauncherArgs(e.target.value)}
+                            className="text-xs"
+                          />
+                          <p className="text-[11px] text-muted-foreground">
+                            Giữ nguyên{' '}
+                            <span className="font-semibold text-foreground">{'{path}'}</span> để tự
+                            động truyền thư mục dự án khi mở.
+                          </p>
+                        </div>
+
+                        <Button type="submit" size="sm" className="h-8 w-full text-xs sm:w-auto">
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Lưu ứng dụng</span>
+                        </Button>
+                      </form>
+                    </section>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           ) : null}
 
@@ -440,31 +596,37 @@ export function SettingsPage(): JSX.Element {
                         </span>
                       </div>
                       <div className="divide-y divide-border/60">
-                        {items.map((item) => (
-                          <div
-                            key={item.id}
-                            className="group flex items-center justify-between py-2 text-sm"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <span
-                                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                                style={{ backgroundColor: item.color }}
-                              />
-                              <span className="text-xs font-medium text-foreground">
-                                {item.name}
-                              </span>
-                            </div>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 opacity-35 transition-opacity group-hover:opacity-100"
-                              aria-label={`Xóa ${item.name}`}
-                              onClick={() => void handleRemoveCategory(item.id)}
+                        {items.length === 0 ? (
+                          <p className="py-4 text-center text-xs text-muted-foreground">
+                            Chưa có mục nào
+                          </p>
+                        ) : (
+                          items.map((item) => (
+                            <div
+                              key={item.id}
+                              className="group flex items-center justify-between py-2 text-sm"
                             >
-                              <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
-                            </Button>
-                          </div>
-                        ))}
+                              <div className="flex items-center gap-2.5">
+                                <span
+                                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                  style={{ backgroundColor: item.color }}
+                                />
+                                <span className="text-xs font-medium text-foreground">
+                                  {item.name}
+                                </span>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 opacity-35 transition-opacity group-hover:opacity-100"
+                                aria-label={`Xóa ${item.name}`}
+                                onClick={() => void handleRemoveCategory(item.id)}
+                              >
+                                <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                              </Button>
+                            </div>
+                          ))
+                        )}
                       </div>
                     </div>
                   );
