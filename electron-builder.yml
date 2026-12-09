@@ -1,0 +1,16 @@
+appId: com.thien21112005.projecthub
+productName: ProjectHub
+directories:
+  buildResources: build
+  output: release
+files:
+  - out/**/*
+  - package.json
+win:
+  target:
+    - nsis
+    - portable
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+

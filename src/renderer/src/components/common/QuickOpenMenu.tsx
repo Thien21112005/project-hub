@@ -1,0 +1,129 @@
+import { ChevronDown, FolderOpen, Terminal } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@renderer/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@renderer/components/ui/dropdown-menu';
+import { useProjectStore } from '@renderer/stores/use-project-store';
+import type { ProjectDto } from '@shared/types/project';
+
+interface QuickOpenMenuProps {
+  project: ProjectDto;
+  compact?: boolean;
+}
+
+export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps): JSX.Element {
+  const launchers = useProjectStore((s) => s.launchers);
+  const refreshAll = useProjectStore((s) => s.refreshAll);
+
+  const handleRelocateFolder = async (): Promise<void> => {
+    const picked = await window.projectHub.dialog.selectFolder();
+    if (!picked.ok || !picked.data) return;
+    const updated = await window.projectHub.projects.update(project.id, {
+      folderPath: picked.data
+    });
+    if (updated.ok) {
+      toast.success(`Đã cập nhật thư mục cho ${project.code}`);
+      await refreshAll();
+    } else {
+      toast.error(updated.error.message);
+    }
+  };
+
+  const handleOpenFolder = async (): Promise<void> => {
+    if (!project.folderPath) {
+      toast.error('Dự án chưa gắn đường dẫn thư mục', {
+        action: { label: 'Chọn thư mục', onClick: () => void handleRelocateFolder() }
+      });
+      return;
+    }
+
+    const res = await window.projectHub.launchers.openFolder(project.folderPath);
+    if (!res.ok) {
+      if (res.error.code === 'FOLDER_NOT_FOUND') {
+        toast.error(res.error.message, {
+          action: { label: 'Chọn lại thư mục', onClick: () => void handleRelocateFolder() }
+        });
+      } else {
+        toast.error(res.error.message);
+      }
+    }
+  };
+
+  const handleOpenWithLauncher = async (launcherId: number, launcherName: string): Promise<void> => {
+    if (!project.folderPath) {
+      toast.error('Dự án chưa gắn đường dẫn thư mục', {
+        action: { label: 'Chọn thư mục', onClick: () => void handleRelocateFolder() }
+      });
+      return;
+    }
+
+    const res = await window.projectHub.launchers.openWithLauncher(launcherId, project.folderPath);
+    if (!res.ok) {
+      if (res.error.code === 'FOLDER_NOT_FOUND') {
+        toast.error(res.error.message, {
+          action: { label: 'Chọn lại thư mục', onClick: () => void handleRelocateFolder() }
+        });
+      } else {
+        toast.error(res.error.message);
+      }
+      return;
+    }
+    toast.success(`Đang mở ${project.name} bằng ${launcherName}`);
+  };
+
+  return (
+    <div className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+      <Button
+        type="button"
+        variant="outline"
+        size={compact ? 'icon' : 'sm'}
+        aria-label={`Mở thư mục ${project.name}`}
+        title={project.folderPath ? `Mở thư mục: ${project.folderPath}` : 'Chưa có đường dẫn thư mục'}
+        onClick={() => void handleOpenFolder()}
+      >
+        <FolderOpen className="h-3.5 w-3.5" />
+        {!compact ? <span>Thư mục</span> : null}
+      </Button>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={`Mở ${project.name} bằng IDE`}
+            className="gap-1 px-2"
+          >
+            <Terminal className="h-3.5 w-3.5" />
+            {!compact ? <span>Mở bằng</span> : null}
+            <ChevronDown className="h-3 w-3 opacity-60" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {launchers.length === 0 ? (
+            <DropdownMenuItem disabled>Chưa cấu hình launcher</DropdownMenuItem>
+          ) : (
+            launchers.map((launcher) => (
+              <DropdownMenuItem
+                key={launcher.id}
+                onSelect={() => void handleOpenWithLauncher(launcher.id, launcher.name)}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    launcher.pathExists ? 'bg-emerald-500' : 'bg-muted-foreground/40'
+                  }`}
+                />
+                <span>{launcher.name}</span>
+              </DropdownMenuItem>
+            ))
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
