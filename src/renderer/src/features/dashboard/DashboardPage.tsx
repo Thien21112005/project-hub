@@ -1,10 +1,14 @@
 import { motion } from 'framer-motion';
 import {
   AlertOctagon,
+  AlertTriangle,
   ArrowRight,
+  CheckCircle2,
+  Clock,
   CornerDownRight,
   FileSpreadsheet,
   FolderKanban,
+  Layers,
   Plus
 } from 'lucide-react';
 import { AnimatedNumber } from '@renderer/components/common/AnimatedNumber';
@@ -80,21 +84,21 @@ export function DashboardPage(): JSX.Element {
           </motion.div>
         ) : null}
 
-        {/* Responsive Multi-Hue Overview Row with Spring Micro-Interactions */}
-        <section aria-label="Chỉ số tổng quan" className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        {/* Bold Hero Terracotta Card + 4 Crisp High-Contrast Stat Cards */}
+        <section aria-label="Chỉ số tổng quan" className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
           <motion.button
             type="button"
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.985 }}
             transition={CARD_SPRING}
             onClick={() => jumpToProjects(activeStatusId)}
-            className="flex flex-col justify-between rounded-xl border border-primary/30 bg-primary/10 p-4 text-left text-foreground transition-colors hover:border-primary/50 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:col-span-4"
+            className="flex flex-col justify-between rounded-xl bg-primary p-4 text-left text-primary-foreground shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:col-span-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+              <span className="text-xs font-semibold tracking-tight text-primary-foreground/90">
                 Đang làm song song
               </span>
-              <span className="rounded-full bg-background/80 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary">
+              <span className="rounded-full bg-black/15 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary-foreground">
                 Tiến độ TB <AnimatedNumber value={summary?.avgActiveProgress ?? 0} suffix="%" />
               </span>
             </div>
@@ -102,9 +106,11 @@ export function DashboardPage(): JSX.Element {
             <div className="mt-3 flex items-baseline gap-2">
               <AnimatedNumber
                 value={wipCount}
-                className="text-3xl font-bold tabular-nums tracking-tight text-primary"
+                className="text-3xl font-bold tabular-nums tracking-tight text-primary-foreground"
               />
-              <span className="text-sm font-medium text-muted-foreground">/ {wipLimit} dự án</span>
+              <span className="text-sm font-medium text-primary-foreground/80">
+                / {wipLimit} dự án
+              </span>
             </div>
 
             <div className="mt-3 flex gap-1.5" aria-hidden="true">
@@ -119,7 +125,11 @@ export function DashboardPage(): JSX.Element {
                     transition={{ delay: idx * 0.05, duration: 0.25 }}
                     className={cn(
                       'h-1.5 flex-1 origin-left rounded-full transition-colors',
-                      filled ? (overflow ? 'bg-destructive' : 'bg-primary') : 'bg-primary/20'
+                      filled
+                        ? overflow
+                          ? 'bg-amber-200'
+                          : 'bg-primary-foreground'
+                        : 'bg-primary-foreground/25'
                     )}
                   />
                 );
@@ -127,21 +137,24 @@ export function DashboardPage(): JSX.Element {
             </div>
           </motion.button>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:col-span-8">
             <motion.button
               type="button"
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.985 }}
               transition={CARD_SPRING}
               onClick={() => jumpToProjects(undefined)}
-              className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/40 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-all hover:border-foreground/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="inline-flex w-fit rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-foreground">
-                Tổng dự án
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">Tổng dự án</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground text-background">
+                  <Layers className="h-3.5 w-3.5" />
+                </span>
+              </div>
               <AnimatedNumber
                 value={summary?.total ?? 0}
-                className="mt-3 text-2xl font-bold tabular-nums text-foreground"
+                className="mt-4 text-2xl font-bold tabular-nums text-foreground"
               />
             </motion.button>
 
@@ -151,14 +164,17 @@ export function DashboardPage(): JSX.Element {
               whileTap={{ scale: 0.985 }}
               transition={CARD_SPRING}
               onClick={() => jumpToProjects(completedStatusId)}
-              className="flex flex-col justify-between rounded-xl border border-teal/25 bg-teal/5 p-4 text-left transition-colors hover:border-teal/50 hover:bg-teal/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-all hover:border-teal hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="inline-flex w-fit rounded-full bg-teal/15 px-2.5 py-0.5 text-[11px] font-medium text-teal">
-                Hoàn thành
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">Hoàn thành</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal text-teal-foreground">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                </span>
+              </div>
               <AnimatedNumber
                 value={summary?.completedCount ?? 0}
-                className="mt-3 text-2xl font-bold tabular-nums text-teal"
+                className="mt-4 text-2xl font-bold tabular-nums text-foreground"
               />
             </motion.button>
 
@@ -168,14 +184,17 @@ export function DashboardPage(): JSX.Element {
               whileTap={{ scale: 0.985 }}
               transition={CARD_SPRING}
               onClick={() => jumpToProjects(activeStatusId)}
-              className="flex flex-col justify-between rounded-xl border border-warning/25 bg-warning/5 p-4 text-left transition-colors hover:border-warning/50 hover:bg-warning/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-all hover:border-warning hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="inline-flex w-fit rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-medium text-warning">
-                Cần chú ý
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">Cần chú ý</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-warning text-warning-foreground">
+                  <Clock className="h-3.5 w-3.5" />
+                </span>
+              </div>
               <AnimatedNumber
                 value={summary?.attentionCount ?? 0}
-                className="mt-3 text-2xl font-bold tabular-nums text-warning"
+                className="mt-4 text-2xl font-bold tabular-nums text-foreground"
               />
             </motion.button>
 
@@ -185,14 +204,17 @@ export function DashboardPage(): JSX.Element {
               whileTap={{ scale: 0.985 }}
               transition={CARD_SPRING}
               onClick={() => jumpToProjects(undefined)}
-              className="flex flex-col justify-between rounded-xl border border-destructive/25 bg-destructive/5 p-4 text-left transition-colors hover:border-destructive/50 hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 text-left shadow-sm transition-all hover:border-destructive hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="inline-flex w-fit rounded-full bg-destructive/15 px-2.5 py-0.5 text-[11px] font-medium text-destructive">
-                Trễ hạn
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">Trễ hạn</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-destructive text-destructive-foreground">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                </span>
+              </div>
               <AnimatedNumber
                 value={summary?.overdueCount ?? 0}
-                className="mt-3 text-2xl font-bold tabular-nums text-destructive"
+                className="mt-4 text-2xl font-bold tabular-nums text-foreground"
               />
             </motion.button>
           </div>
