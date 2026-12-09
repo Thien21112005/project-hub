@@ -34,6 +34,7 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
   const setImportDialogOpen = useUiStore((s) => s.setImportDialogOpen);
 
   const settings = useProjectStore((s) => s.settings);
+  const summary = useProjectStore((s) => s.summary);
   const refreshSettings = useProjectStore((s) => s.refreshSettings);
 
   const isDark =
@@ -53,23 +54,26 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
       <aside
         aria-label="Điều hướng chính"
         className={cn(
-          'flex shrink-0 flex-col border-r border-border bg-card transition-[width] duration-150',
-          sidebarCollapsed ? 'w-[60px]' : 'w-[224px]'
+          'flex shrink-0 flex-col border-r border-border bg-sidebar transition-[width] duration-150',
+          sidebarCollapsed ? 'w-[56px]' : 'w-[232px]'
         )}
       >
-        <div className="flex h-14 items-center justify-between border-b border-border px-3">
+        <div className="flex h-12 items-center justify-between border-b border-border/80 px-3">
           {!sidebarCollapsed ? (
             <div className="flex items-center gap-2 overflow-hidden">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-bold tracking-tight text-primary-foreground">
                 PH
               </div>
-              <span className="truncate text-sm font-semibold tracking-tight">ProjectHub</span>
+              <span className="truncate text-sm font-semibold tracking-tight text-foreground">
+                ProjectHub
+              </span>
             </div>
           ) : null}
           <Button
             type="button"
             variant="ghost"
             size="icon"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground"
             aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
             onClick={toggleSidebar}
           >
@@ -81,24 +85,39 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
           </Button>
         </div>
 
-        <div className="p-2">
+        <div className="p-2.5">
           <Button
             type="button"
-            className={cn('w-full', sidebarCollapsed ? 'px-0' : 'justify-start')}
-            size={sidebarCollapsed ? 'icon' : 'default'}
+            size={sidebarCollapsed ? 'icon' : 'sm'}
+            className={cn('h-8 w-full', sidebarCollapsed ? 'px-0' : 'justify-between px-2.5')}
             aria-label="Tạo dự án mới (Ctrl+N)"
             title="Tạo dự án mới (Ctrl+N)"
             onClick={() => setCreateDialogOpen(true)}
           >
-            <Plus className="h-4 w-4 shrink-0" />
-            {!sidebarCollapsed ? <span>Dự án mới</span> : null}
+            <span className="inline-flex items-center gap-1.5">
+              <Plus className="h-3.5 w-3.5 shrink-0" />
+              {!sidebarCollapsed ? <span>Dự án mới</span> : null}
+            </span>
+            {!sidebarCollapsed ? (
+              <kbd className="rounded bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary-foreground/90">
+                Ctrl N
+              </kbd>
+            ) : null}
           </Button>
         </div>
 
-        <nav className="flex-1 space-y-1 px-2 py-1">
+        <nav className="flex-1 space-y-0.5 px-2 py-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activePage === item.id;
+            const badgeText =
+              item.id === 'dashboard' && summary
+                ? `${summary.activeCount}/${summary.wipLimit}`
+                : item.id === 'projects' && summary
+                  ? String(summary.total)
+                  : null;
+            const isWipWarn = item.id === 'dashboard' && Boolean(summary?.wipExceeded);
+
             return (
               <button
                 key={item.id}
@@ -107,26 +126,45 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
                 title={item.label}
                 onClick={() => setActivePage(item.id)}
                 className={cn(
-                  'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'flex h-8 w-full items-center justify-between gap-2 rounded-md px-2.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   active
                     ? 'bg-accent text-foreground'
                     : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
                   sidebarCollapsed && 'justify-center px-0'
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                {!sidebarCollapsed ? <span className="truncate">{item.label}</span> : null}
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {!sidebarCollapsed ? <span className="truncate">{item.label}</span> : null}
+                </span>
+                {!sidebarCollapsed && badgeText ? (
+                  <span
+                    className={cn(
+                      'rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums',
+                      isWipWarn
+                        ? 'bg-destructive/15 text-destructive'
+                        : active
+                          ? 'bg-background text-foreground'
+                          : 'bg-muted text-muted-foreground'
+                    )}
+                  >
+                    {badgeText}
+                  </span>
+                ) : null}
               </button>
             );
           })}
         </nav>
 
-        <div className="space-y-1 border-t border-border p-2">
+        <div className="space-y-0.5 border-t border-border/80 p-2">
           <Button
             type="button"
             variant="ghost"
             size={sidebarCollapsed ? 'icon' : 'sm'}
-            className={cn('w-full', !sidebarCollapsed && 'justify-start')}
+            className={cn(
+              'h-8 w-full text-[13px] text-muted-foreground hover:text-foreground',
+              !sidebarCollapsed && 'justify-start px-2.5'
+            )}
             aria-label="Import từ Excel"
             title="Import từ file Excel (.xlsx)"
             onClick={() => setImportDialogOpen(true)}
@@ -139,7 +177,10 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
             type="button"
             variant="ghost"
             size={sidebarCollapsed ? 'icon' : 'sm'}
-            className={cn('w-full', !sidebarCollapsed && 'justify-start')}
+            className={cn(
+              'h-8 w-full text-[13px] text-muted-foreground hover:text-foreground',
+              !sidebarCollapsed && 'justify-start px-2.5'
+            )}
             aria-label="Đổi chế độ sáng tối"
             title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
             onClick={() => void handleToggleTheme()}
@@ -149,13 +190,12 @@ export function AppShell({ children }: AppShellProps): JSX.Element {
             ) : (
               <Moon className="h-4 w-4 shrink-0" />
             )}
-            {!sidebarCollapsed ? <span>{isDark ? 'Chế độ Sáng' : 'Chế độ Tối'}</span> : null}
+            {!sidebarCollapsed ? <span>{isDark ? 'Giao diện Sáng' : 'Giao diện Tối'}</span> : null}
           </Button>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">{children}</div>
     </div>
   );
 }
-

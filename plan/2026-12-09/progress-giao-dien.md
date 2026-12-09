@@ -43,3 +43,13 @@
   - Triển khai trọn bộ `UI-01` → `UI-06` trên nhánh `feat/phase1-ui` (`1dbf92f`), merge `--no-ff` vào `main` (`8490842`), gồm `DESIGN.md`, `AppShell`, `DashboardPage`, `ProjectsPage` (TanStack Table + Card + FilterBar), `ProjectFormDialog`, `ProjectDetailSheet` (Framer Motion spring + `useReducedMotion`), `SettingsPage`, `ExcelImportDialog`, `QuickOpenMenu` (xử lý `FOLDER_NOT_FOUND` bằng action chọn lại thư mục ngay trên toast).
   - Thêm `playwright.config.ts`, `tests/e2e/mvp-smoke.spec.ts`, `electron-builder.yml` và nâng cấp `.github/workflows/ci.yml` thêm bước `npm run build`.
 - **Bước tiếp theo:** Chạy `npm run rebuild:electron`, mở `npm run dev` kiểm tra trực quan ở 2 kích thước `1024x700` & `1440x900` (Sáng/Tối) và chạy `npm run test:e2e`.
+
+### Phiên 03 — 2026-12-09 (Impeccable UI Overhaul)
+- **Skill đã dùng:** `impeccable`, `shadcn`, `tailwind-design-system`, `web-design-guidelines`, `emil-design-eng`, `git-workflow-and-versioning`
+- **Đã hoàn thành (`feat/ui-impeccable-polish`):**
+  - Thay toàn bộ native `<select>` chưa CSS bằng Radix UI `Select` portal (`components/ui/select.tsx`) ở FilterBar, FormDialog, DetailSheet và SettingsPage.
+  - Bỏ 6 card KPI rập khuôn trên Dashboard → chuyển sang dải chỉ số hairline 1 tầng có thể click để lọc thẳng danh sách.
+  - Bỏ `border-l-2` slop ở khối Bước tiếp theo → chuyển sang icon `CornerDownRight` + nền `bg-muted/60` gọn gàng.
+  - Phân lớp 3 tầng bề mặt (`--sidebar`, `--background`, `--card`/`--popover`), theme thanh cuộn mảnh, `::selection`, `caret-color`.
+  - Bổ sung đổi trạng thái nhanh 1-click ngay trong `ProjectDetailSheet`, phím tắt `Ctrl+Enter` lưu form, badge đếm dự án & WIP trên Sidebar, sửa bug không đồng bộ state ở tab Cài đặt chung.
+  - Xác nhận `impeccable detect --json --changed` = `[]` (0 cảnh báo), `typecheck`, `lint`, `build` xanh 100%.

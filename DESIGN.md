@@ -1,22 +1,20 @@
-# DESIGN.md — ProjectHub Design System
+# DESIGN.md — ProjectHub Design System (Operate Mode)
 
 ## Aesthetic Direction
-- **Identity:** Precision offline desktop workbench for software engineers (Linear / Raycast / Geist density).
-- **Anti-AI-Slop Rules:**
-  - Zero decorative purple/pink gradients, zero frosted-glass blur over busy backgrounds, zero nested card-inside-card stacks.
-  - Visual hierarchy relies on crisp `1px` borders, neutral surface contrast, typographic weight, `tabular-nums`, and a single primary blue accent.
-  - **Next Step (`nextStep`)** is the primary focal point on both Dashboard rows and Project views.
+- **Mode:** Operate — offline desktop workbench for software engineers. Earned familiarity, tight precision, zero ornament.
+- **Surface Hierarchy (3 neutral layers):**
+  1. **Sidebar / Chrome (`--sidebar`)**: slightly cooler/deeper neutral framing navigation and workspace utilities.
+  2. **Canvas (`--background`)**: primary reading and working ground.
+  3. **Elevated Surface (`--card` / `--popover`)**: tables, strips, dialogs, Radix portals — elevation declared once via `1px` border (`border-border`), soft offset shadow reserved for floating overlays only.
 
-## Tokens & Surfaces
-- **Light Mode:** Neutral off-white canvas (`#FCFCFD`), pure white surface (`#FFFFFF`), `1px` cool gray border, primary cobalt `#155EEF`, WCAG AA contrast (`>= 4.5:1`).
-- **Dark Mode:** Deep slate-ink canvas (`#111318`), elevated surface (`#181B22`), subtle `1px` hairline border, bright cobalt `#3B82F6`.
-- **Spacing Scale:** Strict 4px / 8px grid (`p-4`, `p-6`, `gap-2`, `gap-4`).
-- **Typography:**
-  - UI Sans: `Inter`, `Segoe UI`, `system-ui`
-  - Technical Mono: `JetBrains Mono`, `Cascadia Code`, `Consolas` for `PRJ-001`, paths, percentages (`tabular-nums`).
+## Strict Anti-Slop Rules (`impeccable` craft-floor)
+- Zero decorative gradients, zero frosted-glass blur as decoration, zero nested card-in-card stacks.
+- Zero one-sided accent bars (`border-l-2` on cards/rows) — use leading icons (`CornerDownRight`), subtle surface tints, or typographic weight.
+- Zero generic 6-card KPI grids — use a single unified horizontal metrics bar separated by `1px` hairlines.
+- Zero unstyled native `<select>` dropdowns — every dropdown uses portal-rendered `@radix-ui/react-select` or `@radix-ui/react-dropdown-menu`.
+- Theme all browser surfaces: custom slim scrollbars, `::selection`, `caret-color`, focus-visible rings, and `tabular-nums`.
 
-## Motion & Accessibility (`emil-design-eng` + WCAG 2.2 AA)
-- Micro-interactions: `150ms–200ms` ease-out; slide-over detail sheet uses damped spring (`stiffness: 420, damping: 36`) and disables motion when `prefers-reduced-motion` is active.
-- Every icon-only button has an explicit `aria-label` and tooltip.
-- Keyboard shortcuts: `Ctrl+N` (New Project), `Esc` (Close Dialog/Sheet), full tab-order & focus-visible rings.
-
+## Typography & Spacing
+- Single clean sans family (`Inter`, `Segoe UI`, `system-ui`), fixed rem scale (12 / 13 / 14 / 16 / 18px), tight tracking (`-0.015em` to `-0.02em`).
+- Monospace (`JetBrains Mono`, `Cascadia Code`, `Consolas`) reserved strictly for real data: `PRJ-001` codes, file paths, dates, and percentages (`tabular-nums`).
+- Strict 4px / 8px spacing grid.

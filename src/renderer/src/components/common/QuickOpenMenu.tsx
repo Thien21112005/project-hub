@@ -5,6 +5,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@renderer/components/ui/dropdown-menu';
 import { useProjectStore } from '@renderer/stores/use-project-store';
@@ -81,6 +83,7 @@ export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps):
         type="button"
         variant="outline"
         size={compact ? 'icon' : 'sm'}
+        className={compact ? 'h-7 w-7' : 'h-7 px-2 text-xs'}
         aria-label={`Mở thư mục ${project.name}`}
         title={project.folderPath ? `Mở thư mục: ${project.folderPath}` : 'Chưa có đường dẫn thư mục'}
         onClick={() => void handleOpenFolder()}
@@ -96,7 +99,7 @@ export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps):
             variant="outline"
             size="sm"
             aria-label={`Mở ${project.name} bằng IDE`}
-            className="gap-1 px-2"
+            className="h-7 gap-1 px-2 text-xs"
           >
             <Terminal className="h-3.5 w-3.5" />
             {!compact ? <span>Mở bằng</span> : null}
@@ -104,6 +107,8 @@ export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps):
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuLabel>Mở bằng công cụ</DropdownMenuLabel>
+          <DropdownMenuSeparator />
           {launchers.length === 0 ? (
             <DropdownMenuItem disabled>Chưa cấu hình launcher</DropdownMenuItem>
           ) : (
@@ -112,12 +117,17 @@ export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps):
                 key={launcher.id}
                 onSelect={() => void handleOpenWithLauncher(launcher.id, launcher.name)}
               >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    launcher.pathExists ? 'bg-emerald-500' : 'bg-muted-foreground/40'
-                  }`}
-                />
-                <span>{launcher.name}</span>
+                <span className="flex items-center gap-2">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      launcher.pathExists ? 'bg-emerald-500' : 'bg-warning'
+                    }`}
+                  />
+                  <span>{launcher.name}</span>
+                </span>
+                {!launcher.pathExists ? (
+                  <span className="text-[10px] text-muted-foreground">Thiếu exe</span>
+                ) : null}
               </DropdownMenuItem>
             ))
           )}
@@ -126,4 +136,3 @@ export function QuickOpenMenu({ project, compact = false }: QuickOpenMenuProps):
     </div>
   );
 }
-
