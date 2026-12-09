@@ -30,7 +30,7 @@ export function ProjectsPage(): JSX.Element {
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         title={`Dự án (${projects.length})`}
-        description="Lọc 1-click theo trạng thái, xem dạng bảng hoặc thẻ và mở IDE tức thì."
+        description="Quản lý toàn bộ dự án, lọc nhanh theo trạng thái và mở thư mục hoặc ứng dụng chỉ với 1 lần nhấn."
       />
 
       <ProjectFilterBar />

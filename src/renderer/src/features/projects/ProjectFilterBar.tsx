@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
-import { LayoutGrid, List, RotateCcw } from 'lucide-react';
-import { Button } from '@renderer/components/ui/button';
+import { Archive, LayoutGrid, List, RotateCcw } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -36,55 +35,143 @@ export function ProjectFilterBar(): JSX.Element {
   );
 
   return (
-    <div className="space-y-2.5 border-b border-border bg-card/50 px-6 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div
-          className="flex flex-wrap items-center gap-1.5"
-          role="group"
-          aria-label="Lọc nhanh trạng thái"
+    <div className="bg-background">
+      {/* Row 1: Architectural Status Tab Rail with Sliding Underline */}
+      <div
+        role="tablist"
+        aria-label="Lọc nhanh theo trạng thái"
+        className="flex items-center gap-1 overflow-x-auto border-b border-border px-6"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!filter.statusId}
+          onClick={() => setFilter({ statusId: undefined })}
+          className={cn(
+            'relative flex h-10 shrink-0 items-center gap-2 px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+            !filter.statusId
+              ? 'font-semibold text-foreground'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
         >
-          <motion.button
+          <span>Tất cả</span>
+          {!filter.statusId ? (
+            <motion.span
+              layoutId="status-tab-underline"
+              transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+              className="absolute inset-x-1.5 bottom-0 h-[2.5px] rounded-full bg-primary"
+            />
+          ) : null}
+        </button>
+
+        {statuses.map((s) => {
+          const active = filter.statusId === s.id;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setFilter({ statusId: active ? undefined : s.id })}
+              className={cn(
+                'relative flex h-10 shrink-0 items-center gap-2 px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                active
+                  ? 'font-semibold text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <span
+                className={cn(
+                  'h-2 w-2 rounded-full transition-transform',
+                  active ? 'scale-110' : 'opacity-75'
+                )}
+                style={{ backgroundColor: s.color }}
+                aria-hidden="true"
+              />
+              <span className="whitespace-nowrap">{s.name}</span>
+              {active ? (
+                <motion.span
+                  layoutId="status-tab-underline"
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                  className="absolute inset-x-1.5 bottom-0 h-[2.5px] rounded-full"
+                  style={{ backgroundColor: s.color }}
+                />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Row 2: Unified Secondary Filter & View Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border bg-card/50 px-6 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="w-[156px]">
+            <Select
+              value={filter.typeId ? String(filter.typeId) : ALL}
+              onValueChange={(v) => setFilter({ typeId: v === ALL ? undefined : Number(v) })}
+            >
+              <SelectTrigger aria-label="Lọc theo loại dự án">
+                <SelectValue placeholder="Loại dự án" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>Tất cả loại</SelectItem>
+                {types.map((t) => (
+                  <SelectItem key={t.id} value={String(t.id)}>
+                    {t.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="w-[136px]">
+            <Select
+              value={filter.priorityId ? String(filter.priorityId) : ALL}
+              onValueChange={(v) => setFilter({ priorityId: v === ALL ? undefined : Number(v) })}
+            >
+              <SelectTrigger aria-label="Lọc theo mức ưu tiên">
+                <SelectValue placeholder="Ưu tiên" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>Tất cả ưu tiên</SelectItem>
+                {priorities.map((p) => (
+                  <SelectItem key={p.id} value={String(p.id)}>
+                    {p.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <button
             type="button"
-            whileTap={{ scale: 0.96 }}
-            onClick={() => setFilter({ statusId: undefined })}
+            aria-pressed={Boolean(filter.includeArchived)}
+            onClick={() => setFilter({ includeArchived: !filter.includeArchived })}
             className={cn(
-              'h-7 rounded-full border px-3 text-xs font-medium transition-colors',
-              !filter.statusId
-                ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                : 'border-border bg-background text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground'
+              'inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              filter.includeArchived
+                ? 'border-foreground/30 bg-foreground text-background'
+                : 'border-input bg-background text-muted-foreground hover:bg-accent/50 hover:text-foreground'
             )}
           >
-            Tất cả
-          </motion.button>
-          {statuses.map((s) => {
-            const active = filter.statusId === s.id;
-            return (
-              <motion.button
-                key={s.id}
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                onClick={() => setFilter({ statusId: active ? undefined : s.id })}
-                className={cn(
-                  'inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
-                  active
-                    ? 'border-transparent text-white shadow-sm'
-                    : 'border-border bg-background text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground'
-                )}
-                style={active ? { backgroundColor: s.color } : undefined}
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: active ? '#FFFFFF' : s.color }}
-                  aria-hidden="true"
-                />
-                <span>{s.name}</span>
-              </motion.button>
-            );
-          })}
+            <Archive className="h-3.5 w-3.5" />
+            <span>Đã lưu trữ</span>
+          </button>
+
+          {hasActiveFilter ? (
+            <button
+              type="button"
+              onClick={resetFilter}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Đặt lại</span>
+            </button>
+          ) : null}
         </div>
 
-        {/* Sliding View Switcher Pill */}
-        <div className="inline-flex items-center rounded-full border border-border bg-background p-0.5">
+        {/* Crisp Segmented View Switcher matching rounded-md geometry */}
+        <div className="inline-flex h-8 items-center rounded-md border border-input bg-background p-0.5">
           {(['table', 'card'] as const).map((mode) => {
             const active = viewMode === mode;
             return (
@@ -94,7 +181,7 @@ export function ProjectFilterBar(): JSX.Element {
                 aria-label={mode === 'table' ? 'Chế độ xem bảng' : 'Chế độ xem thẻ'}
                 onClick={() => setViewMode(mode)}
                 className={cn(
-                  'relative inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition-colors',
+                  'relative inline-flex h-full items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-medium transition-colors',
                   active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
@@ -102,10 +189,10 @@ export function ProjectFilterBar(): JSX.Element {
                   <motion.span
                     layoutId="view-mode-pill"
                     transition={{ type: 'spring', stiffness: 480, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-primary"
+                    className="absolute inset-0 rounded-[5px] bg-primary"
                   />
                 ) : null}
-                <span className="relative z-10 inline-flex items-center gap-1">
+                <span className="relative z-10 inline-flex items-center gap-1.5">
                   {mode === 'table' ? (
                     <List className="h-3.5 w-3.5" />
                   ) : (
@@ -117,69 +204,6 @@ export function ProjectFilterBar(): JSX.Element {
             );
           })}
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="w-[156px]">
-          <Select
-            value={filter.typeId ? String(filter.typeId) : ALL}
-            onValueChange={(v) => setFilter({ typeId: v === ALL ? undefined : Number(v) })}
-          >
-            <SelectTrigger aria-label="Lọc theo loại dự án">
-              <SelectValue placeholder="Loại dự án" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Tất cả loại</SelectItem>
-              {types.map((t) => (
-                <SelectItem key={t.id} value={String(t.id)}>
-                  {t.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="w-[136px]">
-          <Select
-            value={filter.priorityId ? String(filter.priorityId) : ALL}
-            onValueChange={(v) => setFilter({ priorityId: v === ALL ? undefined : Number(v) })}
-          >
-            <SelectTrigger aria-label="Lọc theo mức ưu tiên">
-              <SelectValue placeholder="Ưu tiên" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>Tất cả ưu tiên</SelectItem>
-              {priorities.map((p) => (
-                <SelectItem key={p.id} value={String(p.id)}>
-                  {p.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
-          <input
-            type="checkbox"
-            checked={Boolean(filter.includeArchived)}
-            onChange={(e) => setFilter({ includeArchived: e.target.checked })}
-            className="h-3.5 w-3.5 rounded border-input accent-primary"
-          />
-          <span>Hiện đã lưu trữ</span>
-        </label>
-
-        {hasActiveFilter ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-8 rounded-full px-3 text-xs text-primary hover:bg-primary/10 hover:text-primary"
-            onClick={resetFilter}
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Xóa bộ lọc</span>
-          </Button>
-        ) : null}
       </div>
     </div>
   );
