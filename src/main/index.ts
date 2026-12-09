@@ -57,6 +57,7 @@ function createMainWindow(): BrowserWindow {
     minWidth: 1024,
     minHeight: 700,
     show: false,
+    autoHideMenuBar: true,
     title: 'ProjectHub',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -65,6 +66,21 @@ function createMainWindow(): BrowserWindow {
       sandbox: true
     }
   });
+
+  win.removeMenu();
+
+  if (process.env['ELECTRON_RENDERER_URL']) {
+    win.webContents.on('before-input-event', (event, input) => {
+      if (input.type !== 'keyDown') return;
+      if (input.key === 'F12' || (input.control && input.shift && input.key.toLowerCase() === 'i')) {
+        win.webContents.toggleDevTools();
+        event.preventDefault();
+      } else if (input.control && input.key.toLowerCase() === 'r') {
+        win.webContents.reload();
+        event.preventDefault();
+      }
+    });
+  }
 
   win.on('ready-to-show', () => {
     win.show();

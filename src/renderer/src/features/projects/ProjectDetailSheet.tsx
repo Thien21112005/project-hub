@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@renderer/components/ui/select';
+import { AppTooltip } from '@renderer/components/ui/tooltip';
 import { formatRelativeDate } from '@renderer/lib/utils';
 import { useProjectStore } from '@renderer/stores/use-project-store';
 import type { ProjectDto } from '@shared/types/project';
@@ -148,28 +149,30 @@ export function ProjectDetailSheet({
                 </h2>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
-                  aria-label="Chỉnh sửa đầy đủ"
-                  title="Chỉnh sửa đầy đủ"
-                  onClick={() => onEdit(project)}
-                >
-                  <Edit3 className="h-4 w-4" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
-                  aria-label="Đóng chi tiết"
-                  title="Đóng (Esc)"
-                  onClick={onClose}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
+                <AppTooltip content="Chỉnh sửa đầy đủ" side="bottom">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label="Chỉnh sửa đầy đủ"
+                    onClick={() => onEdit(project)}
+                  >
+                    <Edit3 className="h-4 w-4" />
+                  </Button>
+                </AppTooltip>
+                <AppTooltip content="Đóng (Esc)" side="bottom">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    aria-label="Đóng chi tiết"
+                    onClick={onClose}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </AppTooltip>
               </div>
             </header>
 

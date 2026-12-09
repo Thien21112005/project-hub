@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'sonner';
 import { AppShell } from '@renderer/components/layout/AppShell';
+import { TooltipProvider } from '@renderer/components/ui/tooltip';
 import { DashboardPage } from '@renderer/features/dashboard/DashboardPage';
 import { ExcelImportDialog } from '@renderer/features/import-export/ExcelImportDialog';
 import { ProjectDetailSheet } from '@renderer/features/projects/ProjectDetailSheet';
@@ -57,7 +58,7 @@ export function App(): JSX.Element {
   }, [setCreateDialogOpen]);
 
   return (
-    <>
+    <TooltipProvider delayDuration={200}>
       <AppShell>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -98,6 +99,6 @@ export function App(): JSX.Element {
       <ExcelImportDialog open={importDialogOpen} onOpenChange={setImportDialogOpen} />
 
       <Toaster position="bottom-right" richColors closeButton />
-    </>
+    </TooltipProvider>
   );
 }
