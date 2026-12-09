@@ -35,11 +35,40 @@ function parseIso(iso: string): { year: number; month: number; day: number } | n
   };
 }
 
+/** Auto-inserts `/` separators while typing digits: 25122026 -> 25/12/2026 */
+function maskDateDigits(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+/** Validates real calendar date from DD/MM/YYYY and returns YYYY-MM-DD or null */
+function parseDisplayToIso(display: string): string | null {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(display.trim());
+  if (!match?.[1] || !match[2] || !match[3]) return null;
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
+  }
+  const check = new Date(year, month - 1, day);
+  if (
+    check.getFullYear() !== year ||
+    check.getMonth() !== month - 1 ||
+    check.getDate() !== day
+  ) {
+    return null;
+  }
+  return toIsoDate(year, month - 1, day);
+}
+
 export function DatePicker({
   id,
   value,
   onChange,
-  placeholder = 'Chọn ngày...',
+  placeholder = 'dd/mm/yyyy',
   className
 }: DatePickerProps): JSX.Element {
   const today = useMemo(() => {
@@ -49,9 +78,16 @@ export function DatePicker({
 
   const parsed = parseIso(value);
   const [open, setOpen] = useState(false);
+  const [text, setText] = useState(formatDisplayDate(value));
+  const [invalid, setInvalid] = useState(false);
   const [viewYear, setViewYear] = useState(parsed?.year ?? today.year);
   const [viewMonth, setViewMonth] = useState(parsed?.month ?? today.month);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setText(formatDisplayDate(value));
+    setInvalid(false);
+  }, [value]);
 
   useEffect(() => {
     if (open) {
@@ -82,9 +118,53 @@ export function DatePicker({
     };
   }, [open]);
 
+  const handleTextChange = (raw: string): void => {
+    const masked = maskDateDigits(raw);
+    setText(masked);
+
+    if (masked === '') {
+      setInvalid(false);
+      onChange('');
+      return;
+    }
+
+    if (masked.length === 10) {
+      const iso = parseDisplayToIso(masked);
+      if (iso) {
+        setInvalid(false);
+        onChange(iso);
+        const p = parseIso(iso);
+        if (p) {
+          setViewYear(p.year);
+          setViewMonth(p.month);
+        }
+      } else {
+        setInvalid(true);
+      }
+    } else {
+      setInvalid(false);
+    }
+  };
+
+  const handleBlur = (): void => {
+    if (!text.trim()) {
+      setInvalid(false);
+      onChange('');
+      return;
+    }
+    const iso = parseDisplayToIso(text);
+    if (iso) {
+      setInvalid(false);
+      onChange(iso);
+    } else {
+      // Revert to last valid value
+      setText(formatDisplayDate(value));
+      setInvalid(false);
+    }
+  };
+
   const calendarCells = useMemo(() => {
     const firstDayOfMonth = new Date(viewYear, viewMonth, 1);
-    // Monday = 0 ... Sunday = 6
     const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
     const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
@@ -131,43 +211,51 @@ export function DatePicker({
 
   return (
     <div ref={containerRef} className={cn('relative', className)}>
-      <button
-        id={id}
-        type="button"
-        onClick={() => setOpen((o) => !o)}
+      <div
         className={cn(
-          'flex h-8 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-2.5 text-xs transition-colors hover:border-muted-foreground/40 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30',
-          value ? 'font-medium text-foreground' : 'text-muted-foreground'
+          'flex h-8 w-full items-center rounded-md border bg-background transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/30',
+          invalid
+            ? 'border-destructive focus-within:border-destructive focus-within:ring-destructive/30'
+            : 'border-input hover:border-muted-foreground/40'
         )}
       >
-        <span className="truncate tabular-nums">
-          {value ? formatDisplayDate(value) : placeholder}
-        </span>
-        <span className="flex shrink-0 items-center gap-1">
-          {value ? (
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label="Xóa ngày"
-              onClick={(e) => {
-                e.stopPropagation();
-                onChange('');
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onChange('');
-                }
-              }}
-              className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-            >
-              <X className="h-3 w-3" />
-            </span>
-          ) : null}
-          <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground" />
-        </span>
-      </button>
+        <input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          maxLength={10}
+          value={text}
+          onChange={(e) => handleTextChange(e.target.value)}
+          onBlur={handleBlur}
+          placeholder={placeholder}
+          aria-invalid={invalid}
+          className="h-full min-w-0 flex-1 bg-transparent pl-2.5 pr-1 text-xs font-medium tabular-nums text-foreground placeholder:font-normal placeholder:text-muted-foreground focus:outline-none"
+        />
+
+        {text ? (
+          <button
+            type="button"
+            aria-label="Xóa ngày"
+            onClick={() => {
+              setText('');
+              setInvalid(false);
+              onChange('');
+            }}
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        ) : null}
+
+        <button
+          type="button"
+          aria-label="Mở lịch chọn ngày"
+          onClick={() => setOpen((o) => !o)}
+          className="flex h-full w-8 shrink-0 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none"
+        >
+          <CalendarIcon className="h-3.5 w-3.5" />
+        </button>
+      </div>
 
       <AnimatePresence>
         {open ? (
