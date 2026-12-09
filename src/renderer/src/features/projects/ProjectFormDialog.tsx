@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { FolderOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@renderer/components/ui/button';
@@ -38,11 +38,14 @@ export function ProjectFormDialog({
   const categories = useProjectStore((s) => s.categories);
   const refreshAll = useProjectStore((s) => s.refreshAll);
 
-  const types = categories.filter((c) => c.group === 'type');
-  const sizes = categories.filter((c) => c.group === 'size');
-  const statuses = categories.filter((c) => c.group === 'status');
-  const priorities = categories.filter((c) => c.group === 'priority');
-  const defaultStatusId = statuses.find((s) => s.name === 'Đang làm')?.id ?? statuses[0]?.id ?? null;
+  const types = useMemo(() => categories.filter((c) => c.group === 'type'), [categories]);
+  const sizes = useMemo(() => categories.filter((c) => c.group === 'size'), [categories]);
+  const statuses = useMemo(() => categories.filter((c) => c.group === 'status'), [categories]);
+  const priorities = useMemo(() => categories.filter((c) => c.group === 'priority'), [categories]);
+  const defaultStatusId = useMemo(
+    () => statuses.find((s) => s.name === 'Đang làm')?.id ?? statuses[0]?.id ?? null,
+    [statuses]
+  );
 
   const [name, setName] = useState('');
   const [nextStep, setNextStep] = useState('');
@@ -304,15 +307,32 @@ export function ProjectFormDialog({
                 <label htmlFor="prj-progress" className="text-xs font-medium text-muted-foreground">
                   Tiến độ (%)
                 </label>
-                <Input
-                  id="prj-progress"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={progress}
-                  onChange={(e) => setProgress(e.target.value)}
-                  className="font-mono text-xs"
-                />
+                <div className="relative flex items-center">
+                  <Input
+                    id="prj-progress"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={3}
+                    value={progress}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, '');
+                      if (digits === '') {
+                        setProgress('');
+                        return;
+                      }
+                      const clamped = Math.min(100, Number(digits));
+                      setProgress(String(clamped));
+                    }}
+                    onBlur={() => {
+                      if (progress === '') setProgress('0');
+                    }}
+                    placeholder="0"
+                    className="pr-7 text-xs font-medium tabular-nums"
+                  />
+                  <span className="pointer-events-none absolute right-2.5 text-xs text-muted-foreground">
+                    %
+                  </span>
+                </div>
               </div>
 
               <div className="space-y-1">
