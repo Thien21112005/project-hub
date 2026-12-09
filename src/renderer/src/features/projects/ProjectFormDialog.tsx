@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { FolderOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@renderer/components/ui/button';
+import { DatePicker } from '@renderer/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -318,12 +319,11 @@ export function ProjectFormDialog({
                 <label htmlFor="prj-deadline" className="text-xs font-medium text-muted-foreground">
                   Hạn hoàn thành
                 </label>
-                <Input
+                <DatePicker
                   id="prj-deadline"
-                  type="date"
                   value={deadline}
-                  onChange={(e) => setDeadline(e.target.value)}
-                  className="font-mono text-xs"
+                  onChange={setDeadline}
+                  placeholder="dd/mm/yyyy"
                 />
               </div>
 
