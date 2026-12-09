@@ -16,9 +16,23 @@ const config: Config = {
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        rail: {
+          DEFAULT: 'hsl(var(--rail))',
+          foreground: 'hsl(var(--rail-foreground))',
+          muted: 'hsl(var(--rail-muted))',
+          border: 'hsl(var(--rail-border))'
+        },
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))'
+        },
+        teal: {
+          DEFAULT: 'hsl(var(--teal))',
+          foreground: 'hsl(var(--teal-foreground))'
+        },
+        plum: {
+          DEFAULT: 'hsl(var(--plum))',
+          foreground: 'hsl(var(--plum-foreground))'
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',

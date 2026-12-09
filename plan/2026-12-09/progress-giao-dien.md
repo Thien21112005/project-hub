@@ -53,3 +53,11 @@
   - Phân lớp 3 tầng bề mặt (`--sidebar`, `--background`, `--card`/`--popover`), theme thanh cuộn mảnh, `::selection`, `caret-color`.
   - Bổ sung đổi trạng thái nhanh 1-click ngay trong `ProjectDetailSheet`, phím tắt `Ctrl+Enter` lưu form, badge đếm dự án & WIP trên Sidebar, sửa bug không đồng bộ state ở tab Cài đặt chung.
   - Xác nhận `impeccable detect --json --changed` = `[]` (0 cảnh báo), `typecheck`, `lint`, `build` xanh 100%.
+
+### Phiên 04 — 2026-12-09 (Warm Studio Workbench Identity Redesign)
+- **Skill đã dùng:** `impeccable` (`colorize` + `bolder` + `craft-floor`), `tailwind-design-system`, `git-workflow-and-versioning`
+- **Đã hoàn thành (`feat/ui-studio-identity`):**
+  - Bỏ hoàn toàn bảng màu xanh-trắng đại trà → chuyển sang thế giới **Warm Studio Workbench**: nền giấy ấm `#FAF8F4` (Light) / `#141210` (Dark), thanh rail dọc màu espresso đậm `#1C1917`, phối 4 màu ngữ nghĩa rõ vai trò: **Terracotta `#E05A2B`** (CTA/hành động chính), **Emerald Teal `#0F8B7D`** (tiến độ & hoàn thành), **Marigold `#D97706`** (chip Bước tiếp theo & cảnh báo), **Studio Plum `#7C3AED`** (IDE launcher & tech tags).
+  - Đổi bố cục sang **Icon Rail dọc 72px bên trái + Top Command Dock** (tìm kiếm toàn cục dạng pill + nút hành động bo tròn phía trên).
+  - Nút mở nhanh chuyển thành **Split-Button Pill liền khối** (`Thư mục | IDE ▾`); thanh lọc trạng thái trên trang Dự án chuyển thành **dải pill màu bấm 1 click**; Dashboard có khối đồng hồ WIP nền espresso phân vạch sống động.
+  - Xác nhận `impeccable detect --json --changed` = `[]`, `typecheck`, `lint`, `build` PASS 100%.

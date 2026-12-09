@@ -55,7 +55,11 @@ export function ProjectTable({
             {row.original.techStack.length > 0 ? (
               <div className="mt-1 flex flex-wrap gap-1">
                 {row.original.techStack.slice(0, 3).map((tech) => (
-                  <Badge key={tech} variant="secondary" className="px-1.5 py-0 text-[10px]">
+                  <Badge
+                    key={tech}
+                    variant="secondary"
+                    className="rounded-full bg-plum/10 px-2 py-0 text-[10px] text-plum"
+                  >
                     {tech}
                   </Badge>
                 ))}
@@ -103,11 +107,11 @@ export function ProjectTable({
           <div className="flex w-24 items-center gap-2">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full bg-primary transition-[width]"
+                className="h-full rounded-full bg-teal transition-[width]"
                 style={{ width: `${row.original.progress}%` }}
               />
             </div>
-            <span className="w-8 text-right font-mono text-xs tabular-nums text-muted-foreground">
+            <span className="w-8 text-right font-mono text-xs font-medium tabular-nums text-teal">
               {row.original.progress}%
             </span>
           </div>
